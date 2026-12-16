@@ -1,0 +1,10 @@
+{
+ "verdict_sfx": "-2",
+ "verifier": "fix",
+ "contract": null,
+ "gates_ok": true,
+ "suite_ok": true,
+ "ci": null,
+ "ready_for_merge": false,
+ "post": "FAIL: needs a person (draft PR)"
+}

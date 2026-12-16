@@ -1,0 +1,119 @@
+{
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "rationale",
+  "shards",
+  "integration",
+  "uncovered"
+ ],
+ "properties": {
+  "rationale": {
+   "type": "string",
+   "maxLength": 600,
+   "description": "why this split (or why one part), in 1-3 sentences"
+  },
+  "shards": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 5,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "title",
+     "scope",
+     "write_files",
+     "read_files",
+     "provides",
+     "depends_on",
+     "acceptance",
+     "constraints",
+     "where"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z]$"
+     },
+     "title": {
+      "type": "string",
+      "maxLength": 120
+     },
+     "scope": {
+      "type": "string",
+      "maxLength": 600,
+      "description": "what this part does, in prose; no code"
+     },
+     "write_files": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "repo-relative paths this part owns (may create or change)"
+     },
+     "read_files": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+       "type": "string"
+      },
+      "description": "repo-relative paths worth reading first"
+     },
+     "provides": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+       "type": "string",
+       "maxLength": 200
+      },
+      "description": "interfaces other parts may use: name(params) -> result: one-line behaviour"
+     },
+     "depends_on": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z]$"
+      }
+     },
+     "acceptance": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "the ticket's acceptance criteria this part covers, verbatim or near"
+     },
+     "constraints": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+       "type": "string",
+       "maxLength": 260
+      },
+      "description": "rules from the ticket that bind this part, in the ticket's words or close, one line each"
+     },
+     "where": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+       "type": "string",
+       "maxLength": 300
+      },
+      "description": "one line per write file: `path`: the function the change goes in, what happens there and under what condition; words, not code"
+     }
+    }
+   }
+  },
+  "integration": {
+   "type": "string",
+   "maxLength": 400
+  },
+  "uncovered": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ }
+}

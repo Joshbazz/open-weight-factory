@@ -1,0 +1,1 @@
+{"kind": "time", "reason": "226 s of 300 s used", "reads": 6, "budget": 0, "nudge_s": 0, "stall_tokens": 0, "warn_s": 225, "at": 1797382294, "after_s": 226}

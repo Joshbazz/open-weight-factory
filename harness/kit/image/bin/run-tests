@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""run-tests <repo> [<suite>] [--junit FILE] [-- <pytest arguments>]
+
+Run a repo's test suite the way the checks before a verdict run it: with the python of the suite's own venv, in
+the suite's folder. With no suite named, every suite of the repo runs. Arguments after `--` take the place of the
+suite's own, so `run-tests bookshelf bookshelf -- tests/test_loans.py -q` runs one file.
+
+The suites are in the profiles file. Exit code: pytest's (the last one that was not 0), or 2 when a suite has no
+venv or the repo or suite is not in the profiles.
+"""
+import json
+import os
+import subprocess
+import sys
+
+PROFILES = "/loop/profiles.json"
+DEPS = "/deps"
+WORK = "/work"
+
+
+def asked_for(arguments):
+    """-> (repo, suite or None, junit file or None, pytest arguments or [])"""
+    own, pytest_arguments = arguments, []
+    if "--" in arguments:
+        at = arguments.index("--")
+        own, pytest_arguments = arguments[:at], arguments[at + 1:]
+    junit = None
+    if "--junit" in own:
+        at = own.index("--junit")
+        junit, own = own[at + 1], own[:at] + own[at + 2:]
+    if not own or own[0] in ("-h", "--help"):
+        print(__doc__)
+        sys.exit(0 if own else 2)
+    return own[0], (own[1] if len(own) > 1 else None), junit, pytest_arguments
+
+
+def main(arguments):
+    repo, suite, junit, pytest_arguments = asked_for(arguments)
+    with open(PROFILES) as file:
+        profiles = json.load(file)
+    if not isinstance(profiles.get(repo), dict):
+        known = ", ".join(name for name in profiles if not name.startswith("_"))
+        sys.exit(f"run-tests: no profile for {repo}. There is one for: {known}")
+    suites = [s for s in profiles[repo]["suites"] if suite in (None, s["name"])]
+    if not suites:
+        sys.exit(f"run-tests: {repo} has no suite named {suite}")
+
+    worst = 0
+    for s in suites:
+        python = os.path.join(DEPS, repo, s["name"], "bin", "python")
+        folder = os.path.normpath(os.path.join(WORK, repo, s["cwd"]))
+        if not os.path.exists(python):
+            print(f"run-tests: {repo}/{s['name']} has no installed dependencies (expected {python})", flush=True)
+            worst = worst or 2
+            continue
+        command = [python, "-m", "pytest"] + (pytest_arguments or s["pytest"])
+        if junit:
+            command.append(f"--junitxml={junit}")
+        print(f"$ (cd {folder} && {' '.join(command)})", flush=True)
+        worst = subprocess.call(command, cwd=folder) or worst
+    sys.exit(worst)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

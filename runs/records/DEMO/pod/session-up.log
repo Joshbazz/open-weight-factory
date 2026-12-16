@@ -1,0 +1,32 @@
+== model: qwen3.8-27b on vllm
+== 2026-12-15T23:51:46Z start; base 998747b135d3bdffe08d3957ee4c53202527e50b; 128 cpus; 1511 GB
+W: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/InRelease: Key is stored in legacy trusted.gpg keyring (/etc/apt/trusted.gpg), see the DEPRECATION section in apt-key(8) for details.
+== packages ok
+== vllm: starting in the background, once its install is done
+998747b135d3bdffe08d3957ee4c53202527e50b
+== claude code: 2.1.312 (Claude Code)
+Python 3.13 is already installed
+/home/builder/.local/share/uv/python/cpython-3.13-linux-x86_64-gnu/bin/python3.13
+== deps library: 4 packages, Python 3.13.18
+== suites ready
+== dsh: 0.2.2-rc.1, node v22.23.5
+started 2026-12-15T23:51:52Z
+vllm serve /root/model-fp8 --served-model-name qwen3.8-27b --host 127.0.0.1 --port 9931 --max-model-len 262144 --kv-cache-dtype fp8 --gpu-memory-utilization 0.92 --max-num-seqs 12 --enable-prefix-caching --reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser qwen3_coder --default-chat-template-kwargs {"reasoning_effort": "medium"} --chat-template /root/kit/vllm-chat-template.jinja --language-model-only --speculative-config.method mtp --speculative-config.num_speculative_tokens 3
+W1215 23:51:55.193000 10667 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1215 23:51:55.193000 10667 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1215 23:51:55.194000 10667 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+0.33.0
+vllm up after 59s
+91115 MiB
+drafting on: --speculative-config.method mtp --speculative-config.num_speculative_tokens 3
+ended 2026-12-15T23:52:58Z
+== vllm: drafting on: --speculative-config.method mtp --speculative-config.num_speculative_tokens 3, 29G  model
+== no Anthropic credential on the pod
+VERSIONS {"claude_code": "2.1.312 (Claude Code)", "python_tests": "Python 3.13.18", "git": "git version 2.43.0", "rg": "ripgrep 14.1.0", "server": "vllm", "server_args": "vllm serve /root/model-fp8 --served-model-name qwen3.8-27b --host 127.0.0.1 --port 9931 --max-model-len 262144 --kv-cache-dtype fp8 --gpu-memory-utilization 0.92 --max-num-seqs 12 --enable-prefix-caching --reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser qwen3_coder --default-chat-template-kwargs {\"reasoning_effort\": \"medium\"} --chat-template /root/kit/vllm-chat-template.jinja --language-model-only --speculative-config.method mtp --speculative-config.num_speculative_tokens 3", "llama_commit": "", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 91115 MiB, 97887 MiB", "cpus": "128", "base": "998747b135d3bdffe08d3957ee4c53202527e50b", "kernel": "6.8.0-149-generic"}
+== watchdog: stops the pod after 1500 s without a heartbeat
+== 2026-12-15T23:53:03Z SESSION UP
+peculative-config.num_speculative_tokens 3, 29G  model
+== no Anthropic credential on the pod
+VERSIONS {"claude_code": "2.1.312 (Claude Code)", "python_tests": "Python 3.13.18", "git": "git version 2.43.0", "rg": "ripgrep 14.1.0", "server": "vllm", "server_args": "vllm serve /root/model-fp8 --served-model-name qwen3.8-27b --host 127.0.0.1 --port 9931 --max-model-len 262144 --kv-cache-dtype fp8 --gpu-memory-utilization 0.92 --max-num-seqs 12 --enable-prefix-caching --reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser qwen3_coder --default-chat-template-kwargs {\"reasoning_effort\": \"medium\"} --chat-template /root/kit/vllm-chat-template.jinja --language-model-only --speculative-config.method mtp --speculative-config.num_speculative_tokens 3", "llama_commit": "", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 91115 MiB, 97887 MiB", "cpus": "128", "base": "998747b135d3bdffe08d3957ee4c53202527e50b", "kernel": "6.8.0-149-generic"}
+== watchdog: stops the pod after 1500 s without a heartbeat
+== 2026-12-15T23:53:03Z SESSION UP

@@ -1,0 +1,193 @@
+diff --git a/apps/library/library/notices.py b/apps/library/library/notices.py
+new file mode 100644
+index 0000000..33b458b
+--- /dev/null
++++ b/apps/library/library/notices.py
+@@ -0,0 +1,36 @@
++"""Who should be told: that a copy is waiting for them, and where they stand in line.
++
++This module only reads the library: it asks the catalog what the library owns and the library who is waiting for
++what. It never changes anything.
++"""
++from __future__ import annotations
++
++from typing import Any
++
++
++def hold_notices(library: Any) -> list[str]:
++    """One line per reservation that has a copy held, by title as Catalog.books() orders them and then by place in
++    line: ``<member name>: '<title>' is waiting for you (copy <copy id>)``. A reservation with no copy held, or whose
++    held copy has been withdrawn, gives no line."""
++    lines: list[str] = []
++    for book in library.catalog.books():
++        for reservation in library.reservations_for(book.isbn):
++            held = reservation.held_copy
++            if held is None or library.catalog.copy(held).withdrawn:
++                continue
++            name = library.member(reservation.member_id).name
++            lines.append(f"{name}: '{book.title}' is waiting for you (copy {held})")
++    return lines
++
++
++def line_positions(library: Any, member_id: str) -> list[tuple[str, int]]:
++    """(title, place) for each of the member's reservations, oldest first. Place counts from 1 in that title's line.
++    An unknown member raises UnknownMember."""
++    library.member(member_id)
++    positions: list[tuple[str, int]] = []
++    for reservation in library.reservations_of(member_id):
++        line = library.reservations_for(reservation.isbn)
++        place = line.index(reservation) + 1
++        title = library.catalog.book(reservation.isbn).title
++        positions.append((title, place))
++    return positions
+diff --git a/apps/library/tests/test_notices.py b/apps/library/tests/test_notices.py
+new file mode 100644
+index 0000000..43ba1e9
+--- /dev/null
++++ b/apps/library/tests/test_notices.py
+@@ -0,0 +1,145 @@
++from dataclasses import dataclass
++from datetime import date, timedelta
++from typing import Optional
++
++import pytest
++
++from library.catalog import Catalog
++from library.loans import Library, UnknownMember
++from library.notices import hold_notices, line_positions
++
++DUNE = "9780441172719"
++EMMA = "0141439580"
++AARDVARK = "9780000000002"
++ZED = "9780000000001"
++DAY = date(2026, 3, 2)
++
++
++@dataclass
++class Reservation:
++    """A stand-in for the reservation record part a adds to library.loans: a duck-typed copy of its fields."""
++
++    member_id: str
++    isbn: str
++    placed: date
++    held_copy: Optional[str] = None
++
++
++class StandInLibrary(Library):
++    """A Library with waiting lines, standing in for part a's reservation methods, which are not present yet.
++
++    The line is one list in the order reservations were placed; a title's line is its entries, first to be served
++    first, as part a's Library keeps them.
++    """
++
++    def __init__(self, catalog: Catalog) -> None:
++        super().__init__(catalog)
++        self._line: list[Reservation] = []
++
++    def put(self, member_id: str, isbn: str, placed: date, held_copy: Optional[str] = None) -> Reservation:
++        """Join the end of the title's line, the isbn kept in the catalog's clean form, as part a's reserve does."""
++        self.member(member_id)
++        reservation = Reservation(member_id, self.catalog.book(isbn).isbn, placed, held_copy)
++        self._line.append(reservation)
++        return reservation
++
++    def hold(self, member_id: str, isbn: str, copy_id: str) -> None:
++        """Mark a copy as held for the member, as part a's Library does when it finds a held-for-them copy."""
++        for reservation in self._line:
++            if reservation.member_id == member_id and reservation.isbn == self.catalog.book(isbn).isbn:
++                reservation.held_copy = copy_id
++                return
++        raise AssertionError(f"no reservation for {member_id} and {isbn}")
++
++    def reservations_for(self, isbn: str) -> list[Reservation]:
++        isbn = self.catalog.book(isbn).isbn
++        return [reservation for reservation in self._line if reservation.isbn == isbn]
++
++    def reservations_of(self, member_id: str) -> list[Reservation]:
++        self.member(member_id)
++        return [reservation for reservation in self._line if reservation.member_id == member_id]
++
++
++@pytest.fixture
++def library():
++    catalog = Catalog()
++    catalog.add_book(AARDVARK, "Aardvark", "Anon")
++    catalog.add_book(DUNE, "Dune", "Frank Herbert")
++    catalog.add_book(EMMA, "Emma", "Jane Austen")
++    catalog.add_book(ZED, "Zed", "Anon")
++    catalog.add_copy(DUNE)
++    catalog.add_copy(DUNE)
++    catalog.add_copy(EMMA)
++    catalog.add_copy(ZED)
++    catalog.add_copy(AARDVARK)
++    made = StandInLibrary(catalog)
++    made.join("ana", "Ana")
++    made.join("ben", "Ben")
++    return made
++
++
++def test_a_held_copy_gets_one_line_in_the_exact_format(library):
++    library.put("ana", DUNE, DAY)
++    library.hold("ana", DUNE, f"{DUNE}-1")
++    assert hold_notices(library) == [f"Ana: 'Dune' is waiting for you (copy {DUNE}-1)"]
++
++
++def test_a_reservation_without_a_held_copy_gets_no_line(library):
++    library.put("ana", DUNE, DAY)
++    library.put("ben", EMMA, DAY + timedelta(days=1))
++    assert hold_notices(library) == []
++
++
++def test_a_withdrawn_held_copy_gets_no_line_but_the_rest_of_the_line_goes_on(library):
++    library.put("ana", DUNE, DAY)
++    library.put("ben", DUNE, DAY)
++    library.hold("ana", DUNE, f"{DUNE}-1")
++    library.hold("ben", DUNE, f"{DUNE}-2")
++    library.catalog.withdraw_copy(f"{DUNE}-1")
++    assert hold_notices(library) == [f"Ben: 'Dune' is waiting for you (copy {DUNE}-2)"]
++
++
++def test_lines_are_ordered_by_title_as_the_catalog_orders_them_then_by_place_in_line(library):
++    library.put("ana", DUNE, DAY)
++    library.put("ben", DUNE, DAY)
++    library.put("ana", ZED, DAY)
++    library.put("ben", EMMA, DAY)          # not holding anything: no line
++    library.put("ben", AARDVARK, DAY)      # last in line, but first by title: it must come first
++    library.hold("ana", DUNE, f"{DUNE}-1")
++    library.hold("ben", DUNE, f"{DUNE}-2")
++    library.hold("ana", ZED, f"{ZED}-1")
++    library.hold("ben", AARDVARK, f"{AARDVARK}-1")
++    assert hold_notices(library) == [
++        f"Ben: 'Aardvark' is waiting for you (copy {AARDVARK}-1)",
++        f"Ana: 'Dune' is waiting for you (copy {DUNE}-1)",
++        f"Ben: 'Dune' is waiting for you (copy {DUNE}-2)",
++        f"Ana: 'Zed' is waiting for you (copy {ZED}-1)",
++    ]
++
++
++def test_line_positions_count_from_one_in_each_titles_line_oldest_first(library):
++    library.put("ana", DUNE, DAY)                        # first in Dune's line
++    library.put("ben", DUNE, DAY + timedelta(days=1))
++    library.put("ben", EMMA, DAY + timedelta(days=2))
++    library.put("ben", AARDVARK, DAY + timedelta(days=3))
++    assert line_positions(library, "ben") == [("Dune", 2), ("Emma", 1), ("Aardvark", 1)]
++
++
++def test_line_positions_of_a_member_waiting_nowhere_is_empty(library):
++    library.put("ana", DUNE, DAY)
++    assert line_positions(library, "ben") == []
++
++
++def test_line_positions_of_an_unknown_member_raise(library):
++    with pytest.raises(UnknownMember):
++        line_positions(library, "cy")
++
++
++def test_notices_only_read_the_library(library):
++    library.put("ana", DUNE, DAY)
++    library.hold("ana", DUNE, f"{DUNE}-1")
++    before = [reservation for reservation in library.reservations_for(DUNE)]
++    assert hold_notices(library) == hold_notices(library)
++    line_positions(library, "ana")
++    assert [reservation is held for reservation, held in zip(library.reservations_for(DUNE), before)] == [True]
++    assert library.history() == []

@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+.DS_Store
+# this machine's own folders, when it keeps them somewhere else
+harness/places.json

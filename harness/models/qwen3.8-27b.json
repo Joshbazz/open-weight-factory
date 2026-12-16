@@ -1,0 +1,48 @@
+{
+ "name": "qwen3.8-27b",
+ "display": "Qwen 3.8 27B",
+ "aka": ["qwen"],
+ "efforts": ["xhigh", "medium", "low"],
+ "claude_effort": "medium",
+ "note": "The lab's first builder (S1 on). Its name is also the name every engine answers to, whichever model it serves. The facts below are the ones pod/serve-vllm.sh, pod/session-up.sh and pod/serve-sglang.sh carried in their own text until 2026-12-04.",
+ "serving": {
+  "vllm": {
+   "repo": "Qwen/Qwen3.8-27B-FP8",
+   "dir": "/root/model-fp8",
+   "install": "lock",
+   "venv": "/root/vllm",
+   "lock": "vllm-0.33.0.lock.txt",
+   "pip": "vllm==0.33.0",
+   "indexes": ["https://flashinfer.ai/whl", "https://flashinfer.ai/whl/cu130"],
+   "also_install": [],
+   "cache_args": ["--kv-cache-dtype", "fp8"],
+   "parser_args": ["--reasoning-parser", "qwen3", "--enable-auto-tool-choice", "--tool-call-parser", "qwen3_coder"],
+   "more_args": [],
+   "template": "vllm-chat-template.jinja",
+   "draft_args": ["--speculative-config.method", "mtp", "--speculative-config.num_speculative_tokens", "{tokens}"],
+   "draft_tokens": 3,
+   "draft_may_be_refused": true,
+   "env": []
+  },
+  "llama": {
+   "repo": "unsloth/Qwen3.8-27B-GGUF",
+   "file": "Qwen3.8-27B-UD-Q4_K_XL.gguf",
+   "sha256": "2a5f3565f39cf885103da591182c1266da64745737b42b452fd3e675369f1211",
+   "draft_file": "MTP/mtp-Qwen3.8-27B-Q4_0.gguf",
+   "draft_tokens": 2,
+   "template": "qwen-chat-template.jinja",
+   "sampling_thinking_off": ["--temp", "0.7", "--top-p", "0.8", "--top-k", "20"],
+   "sampling_thinking_on": ["--temp", "1.0", "--top-p", "0.95", "--top-k", "20"]
+  },
+  "sglang": {
+   "repo": "Qwen/Qwen3.8-27B-FP8",
+   "dir": "/root/model-fp8",
+   "bf16_repo": "Qwen/Qwen3.8-27B",
+   "bf16_dir": "/root/model-bf16",
+   "draft_repo": "tencent/Qwen3.8-27B-DSpine-b16",
+   "draft_dir": "/root/model-dspine",
+   "template": "qwen-chat-template.jinja",
+   "parser_args": ["--reasoning-parser", "qwen3", "--tool-call-parser", "qwen3_coder", "--trust-remote-code"]
+  }
+ }
+}

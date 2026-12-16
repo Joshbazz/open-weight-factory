@@ -1,0 +1,48 @@
+{
+ "permissions": {
+  "defaultMode": "dontAsk",
+  "additionalDirectories": [
+   "/home/user/open-weight-factory-work/runs/grade/f80127c2/ticket",
+   "/home/user/open-weight-factory-work/runs/grade/f80127c2/review"
+  ],
+  "allow": [
+   "Read",
+   "TodoWrite",
+   "Bash(run-tests*)",
+   "Bash(git -C * diff*)",
+   "Bash(git -C * log*)",
+   "Bash(git -C * show*)",
+   "Bash(git -C * status*)",
+   "Bash(git diff*)",
+   "Bash(git log*)",
+   "Bash(git show*)",
+   "Bash(git status*)",
+   "Bash(ls*)",
+   "Bash(wc*)",
+   "Bash(head*)",
+   "Bash(tail*)",
+   "Bash(cat*)",
+   "Bash(grep*)",
+   "Edit(//home/user/open-weight-factory-work/runs/grade/f80127c2/work/bookshelf/.loop/verification.md)",
+   "Write(//home/user/open-weight-factory-work/runs/grade/f80127c2/work/bookshelf/.loop/verification.md)"
+  ],
+  "deny": [
+   "Edit(//home/user/open-weight-factory-work/runs/grade/f80127c2/ticket/**)",
+   "Write(//home/user/open-weight-factory-work/runs/grade/f80127c2/ticket/**)",
+   "Edit(//home/user/open-weight-factory-work/runs/grade/f80127c2/review/**)",
+   "Write(//home/user/open-weight-factory-work/runs/grade/f80127c2/review/**)",
+   "NotebookEdit",
+   "WebFetch",
+   "WebSearch",
+   "Agent",
+   "ScheduleWakeup",
+   "CronCreate",
+   "Monitor",
+   "TaskStop",
+   "Bash(curl*)",
+   "Bash(wget*)",
+   "Bash(pip*)",
+   "Bash(python*)"
+  ]
+ }
+}

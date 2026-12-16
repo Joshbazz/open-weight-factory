@@ -1,0 +1,53 @@
+{
+ "id": "qwen3.8-27b.v2",
+ "model": "Qwen/Qwen3.8-27B-FP8",
+ "server": "vLLM 0.33.0, MTP 3 drafted tokens, qwen3 reasoning parser, qwen3_coder tool parser, lab chat template, kv cache fp8",
+ "pod_env": {
+  "LAB_SERVER": "vllm",
+  "LAB_MTP": "1",
+  "LAB_HARNESS": "dsh",
+  "LAB_SLOTS": "8",
+  "LAB_CTX": "262144",
+  "LAB_DSH_CTX": "262144",
+  "LAB_VLLM_EFFORT": "medium",
+  "LAB_WATCHDOG_S": "1500"
+ },
+ "first_run": "S41",
+ "runs": [
+  "S41"
+ ],
+ "shape": "the v1 shape; the pod scripts take the engine and the agent program by name",
+ "round_env": {
+  "LAB_SPEC": "0",
+  "LAB_HARNESS": "dsh",
+  "LAB_PLAN": "plans/<ticket>.s29.json",
+  "LAB_INTEGRATE": "0",
+  "LAB_MAX_RETRIES": "1",
+  "LAB_GATE": "pod",
+  "LAB_VERDICTS": "1",
+  "LAB_SIDE_REVIEW": "0",
+  "LAB_PART_REVIEW": "0",
+  "LAB_FINDING_TESTS": "0",
+  "LAB_ESCALATE": "0",
+  "LAB_VERDICT_MEMORY": "0",
+  "LAB_RETRY_NOTES": "0",
+  "LAB_SUBVERIFY": "1",
+  "LAB_CI": "1",
+  "LAB_GATE_CI": "1",
+  "LAB_CI_RETRY": "1"
+ },
+ "verifier": "factory Opus verifier, one call, one retry, one more call",
+ "files_sha256_12": {
+  "pod/session-up.sh": "e20308fc66eb",
+  "pod/run-packet.sh": "3be105a6fe07",
+  "pod/sampler.sh": "3989657e8960",
+  "pod/podstat.py": "1b31a47dee0a",
+  "pod/serve-vllm.sh": "e1e106bb99b8",
+  "pod/agent-dsh.sh": "7fe96814e8bb",
+  "prompts/builder.dsh.md": "71ca47b644a8",
+  "prompts/qwen-system.md": "905c4b019f4d",
+  "openfactory/adapters/outbound/ci_local.py": "c1443fa5bf45"
+ },
+ "repo_commit_when_written": "983ed18",
+ "note": "Same model, server and round switches as v1. What differs is on the pod: session-up.sh starts whatever serve-<LAB_SERVER>.sh the kit has, run-packet.sh starts agent-<LAB_HARNESS>.sh, sampler.sh keeps any engine's own metrics (in server.prom.jsonl, was vllm.prom.jsonl), and podstat.py is told the engine's log and the agent program's event log. First run S41: T-1322 PASS on verdict 1. Frozen from S41 on: changes for Qwen get qwen3.8-27b.v3."
+}

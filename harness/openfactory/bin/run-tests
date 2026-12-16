@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""run-tests, as the verifier on this machine sees it: the factory's own run-tests, unmodified, in the test
+container with no network (or, for a repo with no container, in its venv: plain_suites.py). The verifier's copy
+of the repo is copied before the tests run, so a test run cannot change it. Env: LAB_TICKET, LAB_GRADE (the
+review folder). Each call keeps its log in <review folder>/out."""
+import os
+import sys
+from pathlib import Path
+
+HARNESS = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(HARNESS))
+from openfactory.adapters.outbound.plain_suites import checker_class  # noqa: E402
+from openfactory.adapters.outbound.tickets_folder import TicketsFolder  # noqa: E402
+from openfactory.bootstrap import Places  # noqa: E402
+
+ticket = TicketsFolder(HARNESS.parent / "tickets").ticket(os.environ["LAB_TICKET"])
+if ticket.multi and sys.argv[1:2] and sys.argv[1] in {r.repo for r in ticket.repos}:
+    ticket = ticket.only(sys.argv[1])       # 12-01: that repo's base, so its own deps volume is the one mounted
+review = Path(os.environ["LAB_GRADE"])
+n = len(list((review / "out").glob("run-tests-*.log"))) + 1
+# The round's own runs folder: a suite with no container has its venv there (plain_suites.py).
+result = checker_class(ticket)(None, review / "out", Places().runs, None).in_docker(ticket, review / "work", sys.argv[1:], review / "out", f"run-tests-{n}")
+sys.stdout.write(result["stdout"])
+sys.stderr.write(result["stderr"])
+sys.exit(result["rc"])

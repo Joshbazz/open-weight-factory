@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""remove-file <path> [<path> ...]
+
+Delete files of a repo being worked on: one the ticket says to delete, or a scratch file. Each path must name a
+file (or a symlink) inside the checkout of a repo that is in the profiles file. Refused: a folder, a path that is
+not there, a path outside those checkouts, anything under a .git folder, and a path that leaves its repo through
+`..` or through a symlinked folder. When any path is refused nothing is removed, each refusal is one line, and the
+exit code is 2. Otherwise prints `removed <path>` for each and exits 0. No folders, no patterns.
+"""
+import json
+import os
+import sys
+
+PROFILES = "/loop/profiles.json"
+WORK = "/work"
+
+
+def checkouts():
+    """The real folder of every repo in the profiles file."""
+    with open(PROFILES) as file:
+        profiles = json.load(file)
+    work = os.path.realpath(WORK)
+    return [os.path.join(work, repo) for repo, profile in profiles.items()
+            if not repo.startswith("_") and isinstance(profile, dict)]
+
+
+def why_not(path, roots):
+    """None when the path may be removed, else the reason it may not. -> (reason, the file to unlink)"""
+    absolute = os.path.join(os.getcwd(), path)
+    name = os.path.basename(absolute)
+    if name in ("", ".", ".."):
+        return "it names a folder", None
+    # The folder holding it, with every symlink on the way followed; the file's own name is left as it is,
+    # so a symlink is removed and never what it points at.
+    target = os.path.join(os.path.realpath(os.path.dirname(absolute)), name)
+    if not any(target.startswith(root + os.sep) for root in roots):
+        return "it is not inside a repo being worked on", None
+    if ".git" in target.split(os.sep):
+        return "it is under a .git folder", None
+    if os.path.isdir(target) and not os.path.islink(target):
+        return "it is a folder", None
+    if not os.path.lexists(target):
+        return "there is no such file", None
+    return None, target
+
+
+def main(paths):
+    if not paths or paths[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0 if paths else 2
+    try:
+        roots = checkouts()
+    except (OSError, ValueError) as error:
+        print(f"remove-file: cannot read {PROFILES}: {error}", file=sys.stderr)
+        return 2
+    targets, refused = {}, []
+    for path in paths:
+        reason, target = why_not(path, roots)
+        if reason:
+            refused.append(f"remove-file: refused {path}: {reason}")
+        else:
+            targets.setdefault(target, path)
+    if refused:
+        print("\n".join(refused), file=sys.stderr)
+        return 2
+    for target, path in targets.items():
+        try:
+            os.unlink(target)
+        except OSError as error:
+            print(f"remove-file: could not remove {path}: {error}", file=sys.stderr)
+            return 1
+        print(f"removed {path}", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

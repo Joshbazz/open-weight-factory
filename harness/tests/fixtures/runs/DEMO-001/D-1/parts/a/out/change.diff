@@ -1,0 +1,381 @@
+diff --git a/apps/library/library/loans.py b/apps/library/library/loans.py
+index e6de453..4f90af0 100644
+--- a/apps/library/library/loans.py
++++ b/apps/library/library/loans.py
+@@ -15,6 +15,7 @@ LOAN_DAYS = 21              # how long a loan lasts
+ MAX_LOANS = 5               # how many copies one member may have out at once
+ FINE_PER_DAY = 10           # cents for each day a copy is late
+ MAX_FINE = 500              # cents: a fine never grows past this
++MAX_RESERVATIONS = 3        # how many titles one member may be waiting for
+ 
+ 
+ class LibraryError(Exception):
+@@ -41,6 +42,18 @@ class CannotRenew(LibraryError):
+     pass
+ 
+ 
++class NotNeeded(LibraryError):
++    """The book still has a free copy: it can be borrowed now, no line needed."""
++
++
++class AlreadyReserved(LibraryError):
++    """The member is already in the line for this book."""
++
++
++class NoSuchReservation(LibraryError):
++    pass
++
++
+ @dataclass(frozen=True)
+ class Member:
+     id: str
+@@ -61,11 +74,20 @@ class Loan:
+         return self.returned is None
+ 
+ 
++@dataclass
++class Reservation:
++    member_id: str
++    isbn: str                          # as the catalog keeps it
++    placed: date
++    held_copy: Optional[str] = None    # the copy being held for this member, or None while they are waiting
++
++
+ class Library:
+     def __init__(self, catalog: Optional[Catalog] = None) -> None:
+         self.catalog = catalog or Catalog()
+         self._members: dict[str, Member] = {}
+         self._loans: list[Loan] = []            # every loan there has been, oldest first
++        self._reservations: list[Reservation] = []  # in line order: per book, first to be served first
+ 
+     # ------------------------------------------------------------------------------------------------- members
+ 
+@@ -88,15 +110,29 @@ class Library:
+     # --------------------------------------------------------------------------------------------------- loans
+ 
+     def free_copies(self, isbn: str) -> list[Copy]:
+-        """The copies of a book that can be lent now: in use and not out."""
++        """The copies of a book that can be lent now: in use, not out, and not held for a reservation."""
+         out = {loan.copy_id for loan in self._loans if loan.open}
+-        return [copy for copy in self.catalog.copies_of(isbn) if copy.id not in out]
++        held = {res.held_copy for res in self._reservations if res.held_copy}
++        return [copy for copy in self.catalog.copies_of(isbn) if copy.id not in out and copy.id not in held]
+ 
+     def lend(self, member_id: str, isbn: str, today: date) -> Loan:
+-        """Lend the member a copy of the book: the first free one. Due LOAN_DAYS later."""
++        """Lend the member a copy of the book: the one held for them, else the first free one. Due LOAN_DAYS
++        later. A held copy that has since been withdrawn is not lent: the hold is dropped and lending goes on."""
+         member = self.member(member_id)
+         if len(self.loans_of(member.id)) >= MAX_LOANS:
+             raise LimitReached(f"{member.id} already has {MAX_LOANS} copies out")
++        book = self.catalog.book(isbn)
++        for reservation in self._reservations:
++            if reservation.isbn != book.isbn or reservation.member_id != member.id or reservation.held_copy is None:
++                continue
++            copy = self.catalog.copy(reservation.held_copy)
++            if copy.withdrawn:
++                reservation.held_copy = None
++            else:
++                loan = Loan(copy.id, member.id, out=today, due=today + timedelta(days=LOAN_DAYS))
++                self._loans.append(loan)
++                self._reservations.remove(reservation)
++                return loan
+         free = self.free_copies(isbn)
+         if not free:
+             raise NoCopyFree(isbn)
+@@ -105,9 +141,16 @@ class Library:
+         return loan
+ 
+     def give_back(self, copy_id: str, today: date) -> Loan:
+-        """The copy is back. -> its loan, now closed."""
++        """The copy is back. -> its loan, now closed. Still in use with a member waiting, it is held for the
++        first in the line who is not already holding one."""
+         loan = self._open_loan(copy_id)
+         loan.returned = today
++        copy = self.catalog.copy(copy_id)
++        if not copy.withdrawn:
++            for reservation in self.reservations_for(copy.isbn):
++                if reservation.held_copy is None:
++                    reservation.held_copy = copy.id
++                    break
+         return loan
+ 
+     def renew(self, copy_id: str, today: date) -> Loan:
+@@ -142,10 +185,57 @@ class Library:
+         """Every loan there has been, open or closed, oldest first."""
+         return list(self._loans)
+ 
+-    def restore(self, members: list[Member], loans: list[Loan]) -> None:
+-        """Put back what a saved file held. Only storage calls this."""
++    # ------------------------------------------------------------------------------------------------ reservations
++
++    def reserve(self, member_id: str, isbn: str, today: date) -> Reservation:
++        """The member joins the line for a book whose every copy is out. -> their reservation, at the end."""
++        member = self.member(member_id)
++        book = self.catalog.book(isbn)
++        if self.free_copies(book.isbn):
++            raise NotNeeded(f"{book.isbn} still has a free copy")
++        if any(reservation.isbn == book.isbn and reservation.member_id == member.id
++               for reservation in self._reservations):
++            raise AlreadyReserved(f"{member.id} is already in line for {book.isbn}")
++        if len(self.reservations_of(member.id)) >= MAX_RESERVATIONS:
++            raise LimitReached(f"{member.id} already has {MAX_RESERVATIONS} reservations")
++        reservation = Reservation(member.id, book.isbn, today)
++        self._reservations.append(reservation)
++        return reservation
++
++    def cancel_reservation(self, member_id: str, isbn: str) -> None:
++        """The member leaves the line. A copy held for them goes to the next in line, or is free when nobody
++        else is waiting."""
++        member = self.member(member_id)
++        book = self.catalog.book(isbn)
++        try:
++            reservation = next(r for r in self._reservations
++                               if r.member_id == member.id and r.isbn == book.isbn)
++        except StopIteration:
++            raise NoSuchReservation(f"{member.id} has no reservation for {book.isbn}") from None
++        self._reservations.remove(reservation)
++        if reservation.held_copy is not None and not self.catalog.copy(reservation.held_copy).withdrawn:
++            for later in self._reservations:
++                if later.isbn == book.isbn and later.held_copy is None:
++                    later.held_copy = reservation.held_copy
++                    break
++
++    def reservations_for(self, isbn: str) -> list[Reservation]:
++        """The line for a book, first to be served first."""
++        book = self.catalog.book(isbn)
++        return [reservation for reservation in self._reservations if reservation.isbn == book.isbn]
++
++    def reservations_of(self, member_id: str) -> list[Reservation]:
++        """What the member is waiting for, oldest first."""
++        member = self.member(member_id)
++        return [reservation for reservation in self._reservations if reservation.member_id == member.id]
++
++    def restore(self, members: list[Member], loans: list[Loan],
++                reservations: Optional[list[Reservation]] = None) -> None:
++        """Put back what a saved file held, in the given order. No reservations means none. Only storage calls
++        this."""
+         self._members = {member.id: member for member in members}
+         self._loans = list(loans)
++        self._reservations = list(reservations) if reservations is not None else []
+ 
+     def _open_loan(self, copy_id: str) -> Loan:
+         self.catalog.copy(copy_id)
+diff --git a/apps/library/tests/test_reservations.py b/apps/library/tests/test_reservations.py
+new file mode 100644
+index 0000000..eb52c60
+--- /dev/null
++++ b/apps/library/tests/test_reservations.py
+@@ -0,0 +1,212 @@
++from datetime import date, timedelta
++
++import pytest
++
++from library.catalog import UnknownBook
++from library.loans import (Library, MAX_RESERVATIONS, AlreadyReserved, LimitReached, NoCopyFree, NotNeeded,
++                           NoSuchReservation, Reservation, UnknownMember)
++
++DUNE = "9780441172719"
++EMMA = "0141439580"
++DAY = date(2026, 3, 2)
++
++
++@pytest.fixture
++def library():
++    made = Library()
++    made.catalog.add_book(DUNE, "Dune", "Frank Herbert")
++    made.catalog.add_book(EMMA, "Emma", "Jane Austen")
++    made.catalog.add_copy(DUNE)
++    made.catalog.add_copy(DUNE)
++    made.catalog.add_copy(DUNE)
++    made.catalog.add_copy(EMMA)
++    made.join("ana", "Ana")
++    made.join("ben", "Ben")
++    made.join("cy", "Cy")
++    made.join("dan", "Dan")
++    made.join("eve", "Eve")
++    return made
++
++
++def out_dune(library):
++    """All three copies of Dune are out: ana has -1, ben -2, dan -3."""
++    for member, number in (("ana", 1), ("ben", 2), ("dan", 3)):
++        library.lend(member, DUNE, DAY)
++        assert library.loans_of(member)[-1].copy_id == f"{DUNE}-{number}"
++
++
++def test_reserving_a_book_that_still_has_a_free_copy_is_not_needed(library):
++    with pytest.raises(NotNeeded):
++        library.reserve("cy", DUNE, DAY)
++    assert library.reservations_for(DUNE) == []
++
++
++def test_reserving_a_book_whose_copies_are_all_out_puts_the_member_last_in_line(library):
++    out_dune(library)
++    reservation = library.reserve("cy", DUNE, DAY)
++    library.reserve("eve", DUNE, DAY + timedelta(days=1))
++    assert reservation == Reservation("cy", DUNE, DAY, None)
++    assert reservation.held_copy is None and reservation.placed == DAY
++    assert [(r.member_id, r.held_copy) for r in library.reservations_for(DUNE)] == [("cy", None), ("eve", None)]
++
++
++def test_reserve_accepts_any_isbn_form_and_keeps_the_clean_one(library):
++    out_dune(library)
++    reservation = library.reserve("cy", "978-0-441-17271-9", DAY)
++    assert reservation.isbn == DUNE
++    assert [r.member_id for r in library.reservations_for(DUNE)] == ["cy"]
++
++
++def test_a_member_has_at_most_three_reservations(library):
++    titles = []
++    for number in range(MAX_RESERVATIONS + 1):
++        isbn = f"97800000000{number:02d}"
++        library.catalog.add_book(isbn, f"Book {number}", "Anon")
++        library.catalog.add_copy(isbn)
++        library.lend("ana", isbn, DAY)
++        titles.append(isbn)
++    for isbn in titles[:MAX_RESERVATIONS]:
++        library.reserve("ben", isbn, DAY)
++    assert len(library.reservations_of("ben")) == MAX_RESERVATIONS
++    with pytest.raises(LimitReached):
++        library.reserve("ben", titles[3], DAY)
++
++
++def test_reserving_the_same_title_twice_is_no_good(library):
++    out_dune(library)
++    library.reserve("cy", DUNE, DAY)
++    with pytest.raises(AlreadyReserved):
++        library.reserve("cy", DUNE, DAY)
++
++
++def test_reserving_requires_a_member_and_a_title(library):
++    with pytest.raises(UnknownMember):
++        library.reserve("nope", DUNE, DAY)
++    with pytest.raises(UnknownBook):
++        library.reserve("cy", "9781234567890", DAY)
++
++
++def test_a_copy_given_back_is_held_for_the_first_member_in_line(library):
++    out_dune(library)
++    library.reserve("cy", DUNE, DAY)
++    library.reserve("eve", DUNE, DAY + timedelta(days=1))
++    library.give_back(f"{DUNE}-1", DAY + timedelta(days=1))
++    assert [r.held_copy for r in library.reservations_for(DUNE)] == [f"{DUNE}-1", None]
++    assert library.free_copies(DUNE) == []
++
++
++def test_two_copies_can_be_held_at_once_one_per_waiter_in_line_order(library):
++    out_dune(library)
++    library.reserve("cy", DUNE, DAY)
++    library.reserve("eve", DUNE, DAY + timedelta(days=1))
++    library.give_back(f"{DUNE}-1", DAY + timedelta(days=1))
++    library.give_back(f"{DUNE}-2", DAY + timedelta(days=2))
++    assert [(r.member_id, r.held_copy) for r in library.reservations_for(DUNE)] == \
++        [("cy", f"{DUNE}-1"), ("eve", f"{DUNE}-2")]
++    assert library.free_copies(DUNE) == []
++
++
++def test_lending_to_the_member_a_copy_is_held_for_lends_them_that_copy(library):
++    out_dune(library)
++    library.reserve("cy", DUNE, DAY)
++    library.give_back(f"{DUNE}-1", DAY + timedelta(days=1))
++    loan = library.lend("cy", DUNE, DAY + timedelta(days=1))
++    assert (loan.copy_id, loan.member_id) == (f"{DUNE}-1", "cy")
++    assert library.reservations_for(DUNE) == []
++
++
++def test_a_held_copy_is_not_lent_to_anyone_else(library):
++    out_dune(library)
++    library.reserve("cy", DUNE, DAY)
++    library.give_back(f"{DUNE}-1", DAY + timedelta(days=1))
++    with pytest.raises(NoCopyFree):
++        library.lend("ben", DUNE, DAY + timedelta(days=1))
++
++
++def test_a_held_copy_that_was_withdrawn_is_dropped_and_lending_goes_on(library):
++    out_dune(library)
++    library.reserve("cy", DUNE, DAY)
++    library.give_back(f"{DUNE}-1", DAY + timedelta(days=1))     # held for cy
++    library.give_back(f"{DUNE}-2", DAY + timedelta(days=2))     # free again: cy already holds one
++    library.catalog.withdraw_copy(f"{DUNE}-1")
++    loan = library.lend("cy", DUNE, DAY + timedelta(days=3))
++    assert loan.copy_id == f"{DUNE}-2"
++    assert [(r.member_id, r.held_copy) for r in library.reservations_for(DUNE)] == [("cy", None)]
++
++
++def test_a_withdrawn_copy_is_not_held_when_it_comes_back(library):
++    out_dune(library)
++    library.reserve("cy", DUNE, DAY)
++    library.catalog.withdraw_copy(f"{DUNE}-1")
++    library.give_back(f"{DUNE}-1", DAY + timedelta(days=1))
++    assert [r.held_copy for r in library.reservations_for(DUNE)] == [None]
++    assert library.free_copies(DUNE) == []
++
++
++def test_cancel_reservation_removes_it(library):
++    out_dune(library)
++    library.reserve("cy", DUNE, DAY)
++    library.cancel_reservation("cy", DUNE)
++    assert library.reservations_for(DUNE) == []
++    with pytest.raises(NoSuchReservation):
++        library.cancel_reservation("cy", DUNE)
++    with pytest.raises(UnknownMember):
++        library.cancel_reservation("nope", DUNE)
++    with pytest.raises(UnknownBook):
++        library.cancel_reservation("cy", "9781234567890")
++
++
++def test_cancelling_passes_the_held_copy_to_the_next_in_line(library):
++    out_dune(library)
++    library.reserve("cy", DUNE, DAY)
++    library.reserve("eve", DUNE, DAY + timedelta(days=1))
++    library.give_back(f"{DUNE}-1", DAY + timedelta(days=2))     # held for cy
++    library.cancel_reservation("cy", DUNE)
++    assert [(r.member_id, r.held_copy) for r in library.reservations_for(DUNE)] == [("eve", f"{DUNE}-1")]
++
++
++def test_cancelling_when_nobody_else_waits_frees_the_copy(library):
++    out_dune(library)
++    library.reserve("cy", DUNE, DAY)
++    library.give_back(f"{DUNE}-1", DAY + timedelta(days=1))     # held for cy
++    library.cancel_reservation("cy", DUNE)
++    assert [copy.id for copy in library.free_copies(DUNE)] == [f"{DUNE}-1"]
++
++
++def test_cancelling_with_a_withdrawn_held_copy_holds_it_for_no_one(library):
++    out_dune(library)
++    library.reserve("cy", DUNE, DAY)
++    library.reserve("eve", DUNE, DAY + timedelta(days=1))
++    library.give_back(f"{DUNE}-1", DAY + timedelta(days=2))     # held for cy
++    library.catalog.withdraw_copy(f"{DUNE}-1")
++    library.cancel_reservation("cy", DUNE)
++    assert [(r.member_id, r.held_copy) for r in library.reservations_for(DUNE)] == [("eve", None)]
++
++
++def test_reservations_of_lists_a_members_waiting_oldest_first(library):
++    out_dune(library)
++    library.lend("ana", EMMA, DAY)
++    library.reserve("cy", DUNE, DAY)
++    library.reserve("cy", EMMA, DAY + timedelta(days=2))
++    assert [(r.isbn, r.placed) for r in library.reservations_of("cy")] == [(DUNE, DAY), (EMMA, DAY + timedelta(days=2))]
++    with pytest.raises(UnknownMember):
++        library.reservations_of("nope")
++
++
++def test_restore_reads_back_reservations_in_line_order(library):
++    out_dune(library)
++    library.reserve("cy", DUNE, DAY)
++    library.reserve("eve", DUNE, DAY + timedelta(days=1))
++    library.give_back(f"{DUNE}-1", DAY + timedelta(days=2))     # held for cy
++    fresh = Library(library.catalog)
++    fresh.restore(library.members(), library.history(), library.reservations_for(DUNE))
++    assert fresh.reservations_for(DUNE) == library.reservations_for(DUNE)
++    assert [r.held_copy for r in fresh.reservations_for(DUNE)] == [f"{DUNE}-1", None]
++
++
++def test_restore_without_reservations_keeps_none(library):
++    out_dune(library)
++    library.reserve("cy", DUNE, DAY)
++    fresh = Library(library.catalog)
++    fresh.restore(library.members(), library.history())
++    assert fresh.reservations_for(DUNE) == []

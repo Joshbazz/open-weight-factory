@@ -1,0 +1,45 @@
+{
+ "type": "object",
+ "required": [
+  "expected",
+  "must_not"
+ ],
+ "properties": {
+  "expected": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "found",
+     "where"
+    ],
+    "properties": {
+     "found": {
+      "type": "boolean"
+     },
+     "where": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "must_not": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "present",
+     "where"
+    ],
+    "properties": {
+     "present": {
+      "type": "boolean"
+     },
+     "where": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
+}

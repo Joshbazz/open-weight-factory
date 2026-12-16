@@ -1,0 +1,51 @@
+{
+ "ticket": "DEMO-001",
+ "repo": "bookshelf",
+ "app": "apps/library",
+ "base": "998747b135d3bdffe08d3957ee4c53202527e50b",
+ "critical_patterns": [],
+ "text": {
+  "sha": "4c672bb87b46557b",
+  "chars": 5247,
+  "words": 833,
+  "lines": 42,
+  "criteria": 11,
+  "holdouts": 12,
+  "files_named": 3,
+  "code_spans": 81
+ },
+ "factory": {
+  "merged": false,
+  "run": "none: written for the sample repo, never built by a production factory",
+  "verdict": null,
+  "minutes": null,
+  "usd": null
+ },
+ "reference": null,
+ "history": null,
+ "plans": {
+  "demo": {
+   "parts": 3,
+   "files": 6,
+   "files_per_part": {
+    "a": 2,
+    "b": 2,
+    "c": 2
+   },
+   "constraints": 16,
+   "provides": 8,
+   "planned_by": "claude"
+  },
+  "demo2": {
+   "parts": 2,
+   "files": 5,
+   "files_per_part": {
+    "a": 3,
+    "b": 2
+   },
+   "constraints": 13,
+   "provides": 10,
+   "planned_by": "claude"
+  }
+ }
+}

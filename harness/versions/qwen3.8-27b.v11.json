@@ -1,0 +1,43 @@
+{
+ "id": "qwen3.8-27b.v11",
+ "model": "Qwen/Qwen3.8-27B-FP8",
+ "server": "vLLM 0.33.0, MTP 3 drafted tokens, qwen3 reasoning parser, qwen3_coder tool parser, lab chat template, kv cache fp8, text-only (--language-model-only), FlashInfer prebuilt kernels",
+ "pod_env": {
+  "LAB_SERVER": "vllm",
+  "LAB_MTP": "1",
+  "LAB_HARNESS": "dsh",
+  "LAB_SLOTS": "12",
+  "LAB_CTX": "262144",
+  "LAB_DSH_CTX": "262144",
+  "LAB_VLLM_EFFORT": "medium",
+  "LAB_WATCHDOG_S": "1500",
+  "LAB_VLLM_LOCK": "vllm-0.33.0-fi.lock.txt",
+  "LAB_VLLM_TEXT_ONLY": "1",
+  "LAB_SERVER_EARLY": "1"
+ },
+ "round_env": {
+  "LAB_SPEC": "0",
+  "LAB_HARNESS": "dsh",
+  "LAB_PLAN": "plans/<ticket>.demo.json",
+  "LAB_INTEGRATE": "0",
+  "LAB_MAX_RETRIES": "1",
+  "LAB_GATE": "pod",
+  "LAB_VERDICTS": "1",
+  "LAB_SIDE_REVIEW": "0",
+  "LAB_PART_REVIEW": "0",
+  "LAB_FINDING_TESTS": "0",
+  "LAB_ESCALATE": "0",
+  "LAB_VERDICT_MEMORY": "0",
+  "LAB_RETRY_NOTES": "0",
+  "LAB_SUBVERIFY": "1",
+  "LAB_CI": "0",
+  "LAB_GATE_CI": "0",
+  "LAB_CI_RETRY": "0",
+  "LAB_JUDGE_NOTES": "verifier.all-findings.md"
+ },
+ "runs": [],
+ "first_run": null,
+ "shape": "the lab's qwen3.8-27b.v9 for a repo of the kit: 12 slots, the suite checked on the pod, one judge, one retry; no CI step (a kit repo has no pull-request CI to run) and no pitfalls file (the lab's was written from another repo's rounds)",
+ "verifier": "the kit's verifier prompt (kit/prompts/verifier.md) through `claude`, one call, one retry, one more call, plus prompts/verifier.all-findings.md",
+ "note": "2026-12-11, for the public release: the version the recorded round of DEMO-001 ran with."
+}

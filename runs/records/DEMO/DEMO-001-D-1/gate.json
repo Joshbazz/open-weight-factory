@@ -1,0 +1,21 @@
+{
+ "before": {
+  "run": 78,
+  "new_failures": [],
+  "s": 2.2,
+  "crashed": false,
+  "junit": "check-01-bookshelf-library.xml"
+ },
+ "repaired": false,
+ "contract_mismatches": {
+  "new_failures_at_assembly": [],
+  "same_file": [],
+  "conflicts": 0
+ },
+ "fit_misfits": [
+  "part a promised Library.reserve: no file Library.py in the joined change",
+  "part a promised Library.reservations_for: no file Library.py in the joined change",
+  "part a promised Library.reservations_of: no file Library.py in the joined change",
+  "part a promised Library.restore: no file Library.py in the joined change"
+ ]
+}

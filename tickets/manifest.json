@@ -1,0 +1,11 @@
+{
+ "DEMO-001": {
+  "repo": "bookshelf",
+  "app": "apps/library",
+  "suite": "library",
+  "base": "998747b135d3bdffe08d3957ee4c53202527e50b",
+  "holdout": "tickets/DEMO-001/holdouts.verifier-only.md (12 checks; verifier only, never in a builder packet)",
+  "factory_run": "none: written for the sample repo, never built by a production factory",
+  "note": "The public demo ticket. repo = harness/samples/bookshelf made into a git repo by harness/samples/make-repo.sh, whose one commit is this base. Checked with harness/kit (it has no snapshot under harness/factory/). tickets/DEMO-001/holdout/ has the holdout checks as tests."
+ }
+}

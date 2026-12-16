@@ -1,0 +1,43 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "summary", "criteria", "test_edits", "findings", "repo_scope"],
+  "properties": {
+    "verdict": {"type": "string", "enum": ["pass", "fix", "blocked"]},
+    "summary": {"type": "string"},
+    "criteria": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["criterion", "status", "evidence"],
+      "properties": {
+        "criterion": {"type": "string"},
+        "status": {"type": "string", "enum": ["met", "unproven", "not_met"]},
+        "evidence": {"type": "string"}}}},
+    "test_edits": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["file", "judgement", "why"],
+      "properties": {
+        "file": {"type": "string"},
+        "judgement": {"type": "string", "enum": ["ok", "weakens"]},
+        "why": {"type": "string"}}}},
+    "findings": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["severity", "where", "detail"],
+      "properties": {
+        "severity": {"type": "string", "enum": ["blocker", "should_fix", "note"]},
+        "where": {"type": "string"},
+        "detail": {"type": "string"}}}},
+    "repo_scope": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["repo", "necessary", "why"],
+      "properties": {
+        "repo": {"type": "string"},
+        "necessary": {"type": "boolean"},
+        "why": {"type": "string"}}}},
+    "holdouts": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["check", "result"],
+      "properties": {
+        "check": {"type": "integer", "minimum": 1},
+        "result": {"type": "string", "enum": ["pass", "fail", "cannot-tell"]}}}}
+  }
+}

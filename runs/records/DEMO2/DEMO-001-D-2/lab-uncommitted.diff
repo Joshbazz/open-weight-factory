@@ -1,0 +1,67 @@
+diff --git a/harness/openfactory/application/prepare_pod.py b/harness/openfactory/application/prepare_pod.py
+index 93dead4..89dd3ab 100644
+--- a/harness/openfactory/application/prepare_pod.py
++++ b/harness/openfactory/application/prepare_pod.py
+@@ -169,18 +169,26 @@ def start_session_up(pod: PodHost, pod_env: dict[str, str], engine: EngineOnPod,
+ def wait_for_setup(pod: PodHost, until: str, sleep, say) -> int:
+     """Read session-up.sh's progress every fifteen seconds until its log has a line starting `until`, or it is up.
+     -> how many times it was asked. Half an hour in all, whatever it waits for."""
+-    # The last step line of its log, the GPU memory in use, and whether the awaited line is anywhere in the log.
++    # The last step line of its log, the GPU memory in use, whether the awaited line is anywhere in the log, and
++    # whether the script is still running: one that has gone without saying it is up will never say it (S51).
++    # (`[b]ash`: the shell that runs this very line has the pattern in its own command line, and must not match.)
+     read_progress = (f'touch /root/heartbeat; grep "^==\\|^!!" {SETUP_LOG} | tail -1 | cut -c1-120; '
+                      "nvidia-smi --query-gpu=memory.used --format=csv,noheader; "
+-                     f'grep -q "^{until}\\|SESSION UP" {SETUP_LOG} && echo REACHED')
++                     f'grep -q "^{until}\\|SESSION UP" {SETUP_LOG} && echo REACHED; '
++                     'pgrep -f "[b]ash /root/kit/session-up.sh" > /dev/null || echo EXITED')
+     for n in range(1, POLLS + 1):
+         said = pod.run(read_progress, check=False).stdout
+-        line = said.replace("\nREACHED", "").replace("REACHED", "").strip("\n").replace("\n", "|") + "|"
++        marks = [mark for mark in ("REACHED", "EXITED") if mark in said.splitlines()]
++        line = "|".join(part for part in said.strip("\n").split("\n") if part not in ("REACHED", "EXITED")) + "|"
+         say(f"session-up: {line}")
+         if line.startswith("!!") or "did not start" in line:
+             raise PodNotReady(f"session-up.sh failed: {line}")
+-        if "REACHED" in said or SESSION_UP in line:
++        if "REACHED" in marks or SESSION_UP in line:
+             return n
++        if "EXITED" in marks:
++            last = pod.run(f"tail -5 {SETUP_LOG} | cut -c1-300", check=False).stdout.strip()
++            raise PodNotReady(f"session-up.sh is no longer running and never said SESSION UP; "
++                              f"last step: {line} its log ends: {last}")
+         sleep(POLL_S)
+     return n
+ 
+diff --git a/harness/tests/application/test_prepare_pod.py b/harness/tests/application/test_prepare_pod.py
+index 031a10f..589fa3e 100644
+--- a/harness/tests/application/test_prepare_pod.py
++++ b/harness/tests/application/test_prepare_pod.py
+@@ -179,6 +179,27 @@ class WatchingSetup(unittest.TestCase):
+                 run_session_up(pod, self.ENV, VLLM, slept.append, lambda line: None)
+             self.assertEqual(slept, [10, 15])
+ 
++    def test_a_setup_script_that_is_gone_without_saying_up_stops_it_at_once(self):
++        """S51: a bad substitution ended session-up.sh with no `!!` line; the laptop read its last step for nine
++        minutes of a rented machine."""
++        dead = "== suites ready\n0 MiB\nEXITED\n"
++        lines = iter(["== packages\n0 MiB\n", dead, "== never read\n"])
++        says = lambda command: ((0, next(lines), "") if "tail -1" in command else
++                                (0, "line 168: bad substitution\n", "") if "tail -5" in command else (0, "", ""))
++        pod, slept = Pod(says), []
++        with self.assertRaisesRegex(PodNotReady, r"session-up.sh is no longer running and never said SESSION UP.*"
++                                                 r"last step: == suites ready.*line 168: bad substitution"):
++            run_session_up(pod, self.ENV, VLLM, slept.append, lambda line: None)
++        self.assertEqual(slept, [10, 15])
++        self.assertIn('pgrep -f "[b]ash /root/kit/session-up.sh" > /dev/null || echo EXITED',
++                      next(c for c in pod.calls if "tail -1" in c))
++
++    def test_a_script_that_ended_having_said_up_is_up(self):
++        pod = Pod(self.setup_says(["== SESSION UP\n61000 MiB\nREACHED\nEXITED\n"]))
++        said = []
++        self.assertEqual(run_session_up(pod, self.ENV, VLLM, lambda s: None, said.append), 1)
++        self.assertEqual(said, ["session-up: == SESSION UP|61000 MiB|"])
++
+     def test_setup_is_given_half_an_hour_and_no_longer(self):
+         pod, slept = Pod(self.setup_says(["== still downloading\n"] * 500, finished=False)), []
+         with self.assertRaisesRegex(PodNotReady, "did not finish: no SESSION UP in its log"):

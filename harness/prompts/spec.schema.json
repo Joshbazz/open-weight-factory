@@ -1,0 +1,44 @@
+{
+ "type": "object",
+ "required": [
+  "ticket_md",
+  "facts",
+  "not_read",
+  "ask_a_person"
+ ],
+ "properties": {
+  "ticket_md": {
+   "type": "string"
+  },
+  "facts": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "fact",
+     "evidence"
+    ],
+    "properties": {
+     "fact": {
+      "type": "string"
+     },
+     "evidence": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "not_read": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "ask_a_person": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ }
+}

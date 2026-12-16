@@ -1,0 +1,32 @@
+{
+ "ok": true,
+ "hard": [],
+ "fix": [],
+ "status": "done",
+ "repos": {
+  "bookshelf": {
+   "changed_lines": 171,
+   "test_lines": 456,
+   "files": [
+    "M\tapps/library/library/loans.py",
+    "A\tapps/library/library/notices.py",
+    "M\tapps/library/library/storage.py",
+    "A\tapps/library/tests/test_notices.py",
+    "A\tapps/library/tests/test_reservations.py",
+    "A\tapps/library/tests/test_storage_reservations.py"
+   ],
+   "forbidden": [],
+   "secrets": [],
+   "test_edits": [],
+   "uncovered": false,
+   "new_failures": [],
+   "suites": {
+    "library": {
+     "base_failures": [],
+     "after_failures": [],
+     "new_failures": []
+    }
+   }
+  }
+ }
+}

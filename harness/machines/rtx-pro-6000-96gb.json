@@ -1,0 +1,12 @@
+{
+ "name": "rtx-pro-6000-96gb",
+ "gpu": "RTX PRO 6000",
+ "vram_gb": 96,
+ "gpu_count": 1,
+ "disk_gb": 120,
+ "image": "runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404",
+ "min_cuda": "12.8",
+ "secure": true,
+ "ports": ["22/tcp"],
+ "note": "The lab's machine since 2026-11-24 (sessions S29 to S40). $2.69/hr on Runpod Secure Cloud when S40 ran; read the live price before renting."
+}

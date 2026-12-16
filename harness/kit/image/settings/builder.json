@@ -1,0 +1,53 @@
+{
+  "permissions": {
+    "defaultMode": "dontAsk",
+    "additionalDirectories": ["/ticket"],
+    "allow": [
+      "Read",
+      "Edit",
+      "Write",
+      "TodoWrite",
+      "Bash(run-tests*)",
+      "Bash(remove-file*)",
+      "Bash(git -C * diff*)",
+      "Bash(git -C * status*)",
+      "Bash(git -C * log*)",
+      "Bash(git -C * show*)",
+      "Bash(git diff*)",
+      "Bash(git status*)",
+      "Bash(git log*)",
+      "Bash(git show*)",
+      "Bash(ls*)",
+      "Bash(wc*)",
+      "Bash(head*)",
+      "Bash(tail*)"
+    ],
+    "deny": [
+      "Edit(//ticket/**)",
+      "Write(//ticket/**)",
+      "WebFetch",
+      "WebSearch",
+      "Agent",
+      "ScheduleWakeup",
+      "CronCreate",
+      "Monitor",
+      "TaskStop",
+      "Bash(git -C * commit*)",
+      "Bash(git -C * push*)",
+      "Bash(git -C * reset*)",
+      "Bash(git -C * checkout*)",
+      "Bash(git -C * stash*)",
+      "Bash(git -C * clean*)",
+      "Bash(git commit*)",
+      "Bash(git push*)",
+      "Bash(git reset*)",
+      "Bash(git checkout*)",
+      "Bash(git stash*)",
+      "Bash(git clean*)",
+      "Bash(curl*)",
+      "Bash(wget*)",
+      "Bash(pip*)",
+      "Bash(python*)"
+    ]
+  }
+}

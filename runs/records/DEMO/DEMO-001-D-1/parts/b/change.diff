@@ -1,0 +1,220 @@
+diff --git a/apps/library/library/storage.py b/apps/library/library/storage.py
+index 3fc84f5..dc859c2 100644
+--- a/apps/library/library/storage.py
++++ b/apps/library/library/storage.py
+@@ -1,14 +1,15 @@
+ """A library kept in one JSON file.
+ 
+-    {"version": 1,
+-     "books":   [{"isbn": ..., "title": ..., "author": ...}],
+-     "copies":  [{"id": ..., "isbn": ..., "withdrawn": false}],
+-     "members": [{"id": ..., "name": ...}],
+-     "loans":   [{"copy_id": ..., "member_id": ..., "out": "2026-01-05", "due": "2026-01-26",
+-                  "returned": null, "renewed": false}]}
++    {"version": 2,
++     "books":        [{"isbn": ..., "title": ..., "author": ...}],
++     "copies":       [{"id": ..., "isbn": ..., "withdrawn": false}],
++     "members":      [{"id": ..., "name": ...}],
++     "loans":        [{"copy_id": ..., "member_id": ..., "out": "2026-01-05", "due": "2026-01-26",
++                       "returned": null, "renewed": false}],
++     "reservations": [{"member_id": ..., "isbn": ..., "placed": "2026-01-05", "held_copy": null}]}
+ 
+ Days are written as ISO dates. `save` writes the whole file beside the old one and then swaps them, so a crash
+-in the middle leaves the old file as it was.
++in the middle leaves the old file as it was. A version 1 file has no `reservations` and loads with none.
+ """
+ from __future__ import annotations
+ 
+@@ -20,7 +21,7 @@ from pathlib import Path
+ from .catalog import Book, Catalog, Copy
+ from .loans import Library, Loan, Member
+ 
+-VERSION = 1
++VERSION = 2
+ 
+ 
+ class StorageError(Exception):
+@@ -36,22 +37,31 @@ def to_dict(library: Library) -> dict:
+         "members": [{"id": m.id, "name": m.name} for m in library.members()],
+         "loans": [{"copy_id": l.copy_id, "member_id": l.member_id, "out": day(l.out), "due": day(l.due),
+                    "returned": day(l.returned), "renewed": l.renewed} for l in library.history()],
++        "reservations": [{"member_id": r.member_id, "isbn": r.isbn, "placed": day(r.placed),
++                          "held_copy": r.held_copy}
++                         for book in library.catalog.books()
++                         for r in library.reservations_for(book.isbn)],
+     }
+ 
+ 
+ def from_dict(data: dict) -> Library:
+-    if not isinstance(data, dict) or data.get("version") != VERSION:
++    from . import loans  # looked up on the call, so a test can stand in for the module while it gains reservations
++    if not isinstance(data, dict) or data.get("version") not in (1, VERSION):
+         found = data.get("version") if isinstance(data, dict) else None
+-        raise StorageError(f"this code reads version {VERSION} and the file is version {found!r}")
++        raise StorageError(f"this code reads version 1 or {VERSION} and the file is version {found!r}")
+     day = lambda text: date.fromisoformat(text) if text else None
+     try:
+         catalog = Catalog()
+         catalog.restore([Book(b["isbn"], b["title"], b["author"]) for b in data["books"]],
+                         [Copy(c["id"], c["isbn"], bool(c.get("withdrawn", False))) for c in data["copies"]])
+-        library = Library(catalog)
++        library = loans.Library(catalog)
++        saved = data.get("reservations", []) if data.get("version") == VERSION else []
++        reservations = [loans.Reservation(member_id=r["member_id"], isbn=r["isbn"], placed=day(r["placed"]),
++                                           held_copy=r.get("held_copy")) for r in saved]
+         library.restore([Member(m["id"], m["name"]) for m in data["members"]],
+                         [Loan(l["copy_id"], l["member_id"], day(l["out"]), day(l["due"]), day(l.get("returned")),
+-                              bool(l.get("renewed", False))) for l in data["loans"]])
++                              bool(l.get("renewed", False))) for l in data["loans"]],
++                        reservations=reservations or None)
+     except (KeyError, TypeError, ValueError) as error:
+         raise StorageError(f"the file is damaged: {error.__class__.__name__}: {error}") from None
+     return library
+diff --git a/apps/library/tests/test_storage_reservations.py b/apps/library/tests/test_storage_reservations.py
+new file mode 100644
+index 0000000..7818a33
+--- /dev/null
++++ b/apps/library/tests/test_storage_reservations.py
+@@ -0,0 +1,142 @@
++import json
++import sys
++import types
++from dataclasses import dataclass
++from datetime import date
++from typing import Optional
++
++import pytest
++
++from library import loans as real_loans
++from library import storage
++
++DUNE = "9780441172719"
++MESSIAH = "9780441172726"
++DAY = date(2026, 3, 2)
++
++
++@dataclass
++class Reservation:
++    member_id: str
++    isbn: str
++    placed: date
++    held_copy: Optional[str] = None
++
++
++class Library(real_loans.Library):
++    """A stand-in for the reservations the ticket's other part adds to library.loans: it keeps the lines in
++    line order and restores them, which is all the storage tests reach."""
++
++    def __init__(self, catalog=None) -> None:
++        super().__init__(catalog)
++        self._reservations: dict[str, list[Reservation]] = {}
++
++    def restore(self, members, loans, reservations=None) -> None:
++        super().restore(members, loans)
++        self._reservations = {}
++        for reservation in reservations or []:
++            self._reservations.setdefault(reservation.isbn, []).append(reservation)
++
++    def reservations_for(self, isbn) -> list[Reservation]:
++        book = self.catalog.book(isbn)
++        return list(self._reservations.get(book.isbn, []))
++
++
++@pytest.fixture
++def loans_module(monkeypatch):
++    """The library.loans module as it is once the reservations part of the ticket lands, stood in for here
++    and removed afterwards."""
++    stub = types.ModuleType("library.loans")
++    for name, value in vars(real_loans).items():
++        if not name.startswith("__"):
++            setattr(stub, name, value)
++    stub.Library = Library
++    stub.Reservation = Reservation
++    stub.MAX_RESERVATIONS = 3
++    monkeypatch.setitem(sys.modules, "library.loans", stub)
++    monkeypatch.setattr(sys.modules["library"], "loans", stub, raising=False)
++    return stub
++
++
++@pytest.fixture
++def made(loans_module):
++    library = loans_module.Library()
++    library.catalog.add_book(DUNE, "Dune", "Frank Herbert")
++    library.catalog.add_copy(DUNE)
++    library.catalog.add_copy(DUNE)
++    library.catalog.add_book(MESSIAH, "Dune Messiah", "Frank Herbert")
++    library.catalog.add_copy(MESSIAH)
++    for member_id, name in [("ana", "Ana"), ("ben", "Ben"), ("chani", "Chani")]:
++        library.join(member_id, name)
++    library.lend("ana", DUNE, DAY)
++    library.restore(library.members(), library.history(), reservations=[
++        Reservation("chani", DUNE, date(2026, 3, 1), f"{DUNE}-2"),
++        Reservation("ben", DUNE, date(2026, 3, 2)),
++        Reservation("ana", MESSIAH, date(2026, 2, 27)),
++    ])
++    return library
++
++
++def test_saving_then_loading_gives_back_the_same_reservations(made, tmp_path):
++    file = tmp_path / "library.json"
++    storage.save(made, file)
++    back = storage.load(file)
++    assert storage.to_dict(back) == storage.to_dict(made)
++    assert back.reservations_for(DUNE) == made.reservations_for(DUNE)
++    assert [(r.placed, r.held_copy) for r in back.reservations_for(DUNE)] == [(date(2026, 3, 1), f"{DUNE}-2"),
++                                                                              (date(2026, 3, 2), None)]
++    assert back.reservations_for(MESSIAH) == made.reservations_for(MESSIAH)
++
++
++def test_the_file_is_version_two_and_keeps_reservations_title_by_title_in_line_order(made):
++    data = storage.to_dict(made)
++    assert data["version"] == 2
++    assert data["reservations"] == [
++        {"member_id": "chani", "isbn": DUNE, "placed": "2026-03-01", "held_copy": f"{DUNE}-2"},
++        {"member_id": "ben", "isbn": DUNE, "placed": "2026-03-02", "held_copy": None},
++        {"member_id": "ana", "isbn": MESSIAH, "placed": "2026-02-27", "held_copy": None},
++    ]
++
++
++def test_a_version_one_file_loads_with_no_reservations(made, tmp_path):
++    data = storage.to_dict(made)
++    data["version"] = 1
++    del data["reservations"]
++    (tmp_path / "library.json").write_text(json.dumps(data))
++    back = storage.load(tmp_path / "library.json")
++    assert back.reservations_for(DUNE) == []
++    assert back.reservations_for(MESSIAH) == []
++    assert storage.to_dict(back)["reservations"] == []
++
++
++def test_a_version_two_file_without_reservations_loads_with_none(made, tmp_path):
++    data = storage.to_dict(made)
++    del data["reservations"]
++    (tmp_path / "library.json").write_text(json.dumps(data))
++    back = storage.load(tmp_path / "library.json")
++    assert back.reservations_for(DUNE) == []
++
++
++@pytest.mark.parametrize("version", [0, 3, 99, "2"])
++def test_a_file_of_any_version_other_than_one_or_two_is_refused(made, version, tmp_path):
++    data = storage.to_dict(made)
++    data["version"] = version
++    (tmp_path / "library.json").write_text(json.dumps(data))
++    with pytest.raises(storage.StorageError, match="version"):
++        storage.load(tmp_path / "library.json")
++
++
++@pytest.mark.parametrize("damage", [
++    lambda entry: entry.update(placed="soon"),
++    lambda entry: entry.update(placed=42),
++    lambda entry: entry.pop("member_id"),
++    lambda entry: entry.pop("isbn"),
++    lambda entry: entry.pop("placed"),
++])
++def test_a_damaged_reservation_is_refused_with_one_kind_of_error(made, damage, tmp_path):
++    data = storage.to_dict(made)
++    data["reservations"] = [{"member_id": "ana", "isbn": DUNE, "placed": "2026-03-01", "held_copy": None}]
++    damage(data["reservations"][0])
++    (tmp_path / "library.json").write_text(json.dumps(data))
++    with pytest.raises(storage.StorageError):
++        storage.load(tmp_path / "library.json")

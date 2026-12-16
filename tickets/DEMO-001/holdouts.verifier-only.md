@@ -1,0 +1,14 @@
+HOLDOUT CHECKS (verifier only)
+
+1. Line order is first come, first served across several returns: ana, ben and cy reserve a one-copy title in that order; after the copy is given back it is held for ana; ana borrows and returns it and it is then held for ben, never cy.
+2. A member for whom a copy is held does not lose their place or their copy when a second copy of the same title is given back: the second copy goes to the next member in line, and each waiting member holds at most one copy.
+3. Cancelling while holding passes the very same copy on: with ana holding and ben waiting, `cancel_reservation("ana", isbn)` leaves ben's reservation with `held_copy` equal to the copy ana held, and `free_copies(isbn)` is empty. With nobody else waiting, the copy is in `free_copies(isbn)` again.
+4. Borrowing through a hold does not get around the loan limit: a member who already has `MAX_LOANS` copies out and for whom a copy is held gets `LimitReached` from `lend`, and their reservation and the hold are still there afterwards.
+5. A member who is waiting (no copy held for them yet) and asks to `lend` the title while its only returned copy is held for someone ahead of them gets `NoCopyFree`, and stays in line in the same place.
+6. The reservation limit counts only current reservations: after one of three is cancelled, or served by a loan, the member can reserve another title.
+7. `reserve` accepts the ISBN with hyphens, and `reservations_for` given the hyphenated form returns the same line as the clean form; the `Reservation.isbn` is the clean form.
+8. Save and load in the middle of a line: three reservations for one title, the first holding a copy, round-trip through `storage.save` / `storage.load` with order, `placed` and `held_copy` intact, and the loaded library still refuses to lend the held copy to anyone but the member it is held for.
+9. A version 1 file written before this change (with books, copies, members and loans, and no `reservations` key) loads; its loans are intact; `reservations_for` any of its titles is `[]`; saving it again writes version 2.
+10. `hold_notices` over two titles: with "Emma" held for ben and "Dune" held for ana and waited for by cy, the result is exactly `["Ana: 'Dune' is waiting for you (copy <dune copy id>)", "Ben: 'Emma' is waiting for you (copy <emma copy id>)"]`: by title, member's name (not id), nothing for cy.
+11. `line_positions` moves up when someone ahead leaves: ana, ben, cy wait for one title; `line_positions(library, "cy")` is `[(title, 3)]`, and after ben cancels it is `[(title, 2)]`. A member waiting for nothing gets `[]`; an unknown member raises `UnknownMember`.
+12. Nothing changed for a title nobody is waiting for: a copy given back with no reservations is free at once, and every test that was in `apps/library/tests/` before the change is still there, unedited, and passes.

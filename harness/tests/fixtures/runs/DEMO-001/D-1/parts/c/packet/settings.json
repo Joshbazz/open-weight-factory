@@ -1,0 +1,75 @@
+{
+ "permissions": {
+  "defaultMode": "dontAsk",
+  "additionalDirectories": [
+   "/home/builder/runs/demo-001-d1-c/ticket"
+  ],
+  "allow": [
+   "Read",
+   "Edit",
+   "Write",
+   "TodoWrite",
+   "Bash(run-tests*)",
+   "Bash(remove-file*)",
+   "Bash(git -C * diff*)",
+   "Bash(git -C * status*)",
+   "Bash(git -C * log*)",
+   "Bash(git -C * show*)",
+   "Bash(git diff*)",
+   "Bash(git status*)",
+   "Bash(git log*)",
+   "Bash(git show*)",
+   "Bash(ls*)",
+   "Bash(wc*)",
+   "Bash(head*)",
+   "Bash(tail*)",
+   "Grep",
+   "Glob",
+   "Bash(cat*)",
+   "Bash(grep*)",
+   "Bash(rg*)",
+   "Bash(sed -n*)"
+  ],
+  "deny": [
+   "Edit(//home/builder/runs/demo-001-d1-c/ticket/**)",
+   "Write(//home/builder/runs/demo-001-d1-c/ticket/**)",
+   "WebFetch",
+   "WebSearch",
+   "Agent",
+   "ScheduleWakeup",
+   "CronCreate",
+   "Monitor",
+   "TaskStop",
+   "Bash(git -C * commit*)",
+   "Bash(git -C * push*)",
+   "Bash(git -C * reset*)",
+   "Bash(git -C * checkout*)",
+   "Bash(git -C * stash*)",
+   "Bash(git -C * clean*)",
+   "Bash(git commit*)",
+   "Bash(git push*)",
+   "Bash(git reset*)",
+   "Bash(git checkout*)",
+   "Bash(git stash*)",
+   "Bash(git clean*)",
+   "Bash(curl*)",
+   "Bash(wget*)",
+   "Bash(pip*)",
+   "Bash(python*)"
+  ]
+ },
+ "hooks": {
+  "PreToolUse": [
+   {
+    "matcher": "*",
+    "hooks": [
+     {
+      "type": "command",
+      "timeout": 10,
+      "command": "python3 /home/builder/tools/loop-guard.py"
+     }
+    ]
+   }
+  ]
+ }
+}

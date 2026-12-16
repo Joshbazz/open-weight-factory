@@ -1,0 +1,10 @@
+{
+ "before": {
+  "run": 79,
+  "new_failures": [],
+  "s": 2.3,
+  "crashed": false,
+  "junit": "check-02-bookshelf-library.xml"
+ },
+ "repaired": false
+}

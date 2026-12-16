@@ -1,0 +1,118 @@
+{
+ "sessions": {
+  "demo-001-d1-a": {
+   "rc": 0,
+   "timed_out": false,
+   "final_reason": "completed",
+   "s": 249.8
+  },
+  "demo-001-d1-b": {
+   "rc": 0,
+   "timed_out": false,
+   "final_reason": "completed",
+   "s": 474.2
+  },
+  "demo-001-d1-c": {
+   "rc": 0,
+   "timed_out": false,
+   "final_reason": "completed",
+   "s": 150.4
+  }
+ },
+ "assemble": {
+  "parts": {
+   "a": {
+    "apply": "applied",
+    "files": [
+     "apps/library/library/loans.py",
+     "apps/library/tests/test_reservations.py"
+    ],
+    "out_of_scope": [],
+    "report_status": "done"
+   },
+   "b": {
+    "apply": "applied",
+    "files": [
+     "apps/library/library/storage.py",
+     "apps/library/tests/test_storage_reservations.py"
+    ],
+    "out_of_scope": [],
+    "report_status": "done"
+   },
+   "c": {
+    "apply": "applied",
+    "files": [
+     "apps/library/library/notices.py",
+     "apps/library/tests/test_notices.py"
+    ],
+    "out_of_scope": [],
+    "report_status": "done"
+   }
+  },
+  "same_file": [],
+  "conflicts": 0
+ },
+ "validity": {
+  "valid": true,
+  "why": [],
+  "context_overflow": [],
+  "loop_stops": [],
+  "time_stops": [],
+  "read_nudges": [],
+  "compactions": 0
+ },
+ "interface_misfits": [
+  "part a promised Library.reserve: no file Library.py in the joined change",
+  "part a promised Library.reservations_for: no file Library.py in the joined change",
+  "part a promised Library.reservations_of: no file Library.py in the joined change",
+  "part a promised Library.restore: no file Library.py in the joined change"
+ ],
+ "fit_misfits": [],
+ "gate": {
+  "before": {
+   "run": 78,
+   "new_failures": [],
+   "s": 2.2,
+   "crashed": false,
+   "junit": "check-01-bookshelf-library.xml"
+  },
+  "repaired": false,
+  "contract_mismatches": {
+   "new_failures_at_assembly": [],
+   "same_file": [],
+   "conflicts": 0
+  },
+  "fit_misfits": [
+   "part a promised Library.reserve: no file Library.py in the joined change",
+   "part a promised Library.reservations_for: no file Library.py in the joined change",
+   "part a promised Library.reservations_of: no file Library.py in the joined change",
+   "part a promised Library.restore: no file Library.py in the joined change"
+  ]
+ },
+ "subverify": {
+  "per_part": {
+   "a": {
+    "raised": 0,
+    "kept": 0,
+    "parsed": true,
+    "partial": false
+   },
+   "b": {
+    "raised": 0,
+    "kept": 0,
+    "parsed": true,
+    "partial": false
+   },
+   "c": {
+    "raised": 0,
+    "kept": 0,
+    "parsed": true,
+    "partial": false
+   }
+  },
+  "kept": 0
+ },
+ "partfix": {
+  "sent": 0
+ }
+}

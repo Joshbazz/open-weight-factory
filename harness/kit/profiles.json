@@ -1,0 +1,15 @@
+{
+ "_comment": "The repos a kit ticket can be built in, and how each is tested. suites: name; cwd, the folder of the repo its tests run in; install, the arguments to `pip install` for its venv; pytest, the arguments after `python -m pytest`. container: false means the suite runs in a plain venv on this machine and on the pod, not in a test container.",
+ "bookshelf": {
+  "container": false,
+  "suites": [
+   {
+    "name": "library",
+    "paths": ["apps/library/"],
+    "cwd": "apps/library",
+    "install": ["pytest==8.3.4"],
+    "pytest": ["tests", "-q", "-p", "no:cacheprovider"]
+   }
+  ]
+ }
+}

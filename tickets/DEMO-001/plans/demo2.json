@@ -1,0 +1,108 @@
+{
+ "rationale": "There are two parts. loans.py and storage.py are short and tightly linked: storage has to restore reservations, and its tests need real reservations. So both go in part a. notices.py is a new module that only reads a Library through public names, so part b can be built and tested on its own against a stand-in library.",
+ "integration": "notices.py imports only names listed in the ticket from library.loans and library.catalog. Once both parts are applied, the whole suite in apps/library/tests must pass, existing tests unchanged.",
+ "uncovered": [],
+ "shards": [
+  {
+   "id": "a",
+   "title": "Reservations in Library (loans.py) and saving them (storage.py, version 2)",
+   "scope": "Add Reservation, the three new errors, MAX_RESERVATIONS and the methods reserve, cancel_reservation, reservations_for and reservations_of to library/loans.py. Change free_copies, lend and give_back so held copies are kept for the member at the front of the line, following the ticket's technical notes. Let restore accept reservations. In storage.py, write version 2 with a reservations list, still read version 1 files, and refuse any other version. Add tests for criteria 1-8.",
+   "write_files": [
+    "apps/library/library/loans.py",
+    "apps/library/library/storage.py",
+    "apps/library/tests/test_reservations.py"
+   ],
+   "read_files": [
+    "apps/library/library/loans.py",
+    "apps/library/library/storage.py",
+    "apps/library/library/catalog.py",
+    "apps/library/tests/test_loans.py",
+    "apps/library/tests/test_storage.py"
+   ],
+   "provides": [
+    "library.loans.Reservation: dataclass(member_id: str, isbn: str, placed: date, held_copy: Optional[str] = None)",
+    "Library.reserve(member_id, isbn, today) -> Reservation: joins the end of the title's line; isbn kept in clean form",
+    "Library.cancel_reservation(member_id, isbn) -> None: removes it and passes on any held copy; NoSuchReservation if none",
+    "Library.reservations_for(isbn) -> list[Reservation]: the title's line, first to be served first; isbn in any form Catalog.book accepts",
+    "Library.reservations_of(member_id) -> list[Reservation]: the member's reservations, oldest first; UnknownMember for an unknown id",
+    "NotNeeded, AlreadyReserved, NoSuchReservation (LibraryError subclasses); MAX_RESERVATIONS = 3",
+    "Library.restore(members, loans, reservations=None): optional list; each title's line keeps the list's order; only storage calls it",
+    "storage VERSION = 2; to_dict adds 'reservations' items {member_id, isbn, placed ISO, held_copy}"
+   ],
+   "depends_on": [],
+   "acceptance": [
+    "1. reserve on a title with at least one free copy raises NotNeeded; with no free copy it returns the new Reservation (held_copy None) and the member is last in reservations_for(isbn).",
+    "2. At most MAX_RESERVATIONS at once, one more raises LimitReached; reserving the same title twice raises AlreadyReserved; an unknown member raises UnknownMember, an unknown title UnknownBook.",
+    "3. A copy given back while its title has members waiting is held for the first member in line not already holding one (held_copy = copy id); a held copy is not in free_copies(isbn).",
+    "4. lend to the member a copy is held for lends that copy and removes their reservation; lend to anyone else while every copy not out is held raises NoCopyFree; a withdrawn held copy is dropped, the member keeps their place, and lend goes on.",
+    "5. cancel_reservation removes the reservation, raises NoSuchReservation when there is none, and passes any held copy to the next member in line not already holding one, or frees it.",
+    "6. A title with several copies can have several held at once, one per waiting member, in line order.",
+    "7. storage.save then storage.load gives back the same reservations in the same line order with placed and held_copy; to_dict(library)['version'] is 2.",
+    "8. A version 1 file (no reservations key) loads with no reservations; any version other than 1 or 2 raises StorageError."
+   ],
+   "constraints": [
+    "isbn is accepted in any form Catalog.book accepts, and is kept on the Reservation in the catalog's clean form.",
+    "A withdrawn copy is never lent, held or not.",
+    "A copy given back or passed on after a cancellation is held for the next member only if it is still in use.",
+    "If the held copy has been withdrawn, lend drops the hold (held_copy back to None, member keeps place) and goes on as for a member with no copy held.",
+    "Nothing reads the clock: the day is always the today argument.",
+    "Standard library only. Do not change behaviour where no reservation is involved: every existing test passes unchanged.",
+    "A version 1 file still loads, with no reservations. Any other version is still refused (StorageError).",
+    "The existing LimitReached and NoCopyFree are reused."
+   ],
+   "where": [
+    "`apps/library/library/loans.py`: near the other errors and constants, add NotNeeded, AlreadyReserved, NoSuchReservation and MAX_RESERVATIONS; add the Reservation dataclass after Loan.",
+    "`apps/library/library/loans.py`: in Library.__init__, add a reservations store kept in placement order; add the four new methods in the loans section, next to lend.",
+    "`apps/library/library/loans.py`: in free_copies, leave out copies that are held for a reservation.",
+    "`apps/library/library/loans.py`: in lend, if the member has a hold, lend that copy and remove the reservation; drop the hold first if its copy was withdrawn.",
+    "`apps/library/library/loans.py`: in give_back, after the loan closes, hold the copy for the first waiting member without a hold, only if the copy is not withdrawn.",
+    "`apps/library/library/loans.py`: in restore, take an optional reservations list (default none) so existing calls still work.",
+    "`apps/library/library/storage.py`: bump VERSION to 2; in to_dict, write reservations by going over catalog.books() and reservations_for for each title.",
+    "`apps/library/library/storage.py`: in from_dict, accept versions 1 and 2. Read the reservations list (missing for v1) and pass it to library.restore inside the existing try, so damaged items raise StorageError.",
+    "`apps/library/tests/test_reservations.py`: a new file with tests for criteria 1-8, using real Library and storage."
+   ]
+  },
+  {
+   "id": "b",
+   "title": "New notices module: hold_notices and line_positions",
+   "scope": "Create library/notices.py. It only reads a Library, through the reservation names part a provides and the catalog. hold_notices lists one line per held, still-in-use copy, in the ticket's exact format and order. line_positions gives (title, place) for each of a member's reservations. Tests use a stand-in library object with a real Catalog, because part a's methods do not exist in the unchanged repo.",
+   "write_files": [
+    "apps/library/library/notices.py",
+    "apps/library/tests/test_notices.py"
+   ],
+   "read_files": [
+    "apps/library/library/catalog.py",
+    "apps/library/library/loans.py"
+   ],
+   "provides": [
+    "library.notices.hold_notices(library) -> list[str]: one line per reservation with a held, not-withdrawn copy",
+    "library.notices.line_positions(library, member_id) -> list[tuple[str, int]]: (title, place from 1) per reservation, oldest first"
+   ],
+   "depends_on": [
+    "a"
+   ],
+   "acceptance": [
+    "9. hold_notices returns one line per reservation with a copy held, exactly `<member name>: '<title>' is waiting for you (copy <copy id>)`, ordered by title as Catalog.books() orders them and then by place in line; no line for a reservation with no copy held or whose held copy is withdrawn.",
+    "10. line_positions(library, member_id) returns, for each of the member's reservations oldest first, (title, place) with place counting from 1 in that title's line; an unknown member raises UnknownMember.",
+    "11. New tests cover the above in apps/library/tests/, and the whole suite passes."
+   ],
+   "constraints": [
+    "notices.py only reads a Library, through Library.member, reservations_for, reservations_of and the catalog; it never changes it.",
+    "Line format exactly: <member name>: '<title>' is waiting for you (copy <copy id>)",
+    "Order by title as Catalog.books() orders them, then by place in line.",
+    "A held copy that has been withdrawn gives no line.",
+    "Standard library only; nothing reads the clock."
+   ],
+   "where": [
+    "`apps/library/library/notices.py`: a new module. hold_notices goes over catalog.books() and each title's reservations_for, skipping reservations with no held_copy or a withdrawn one (catalog.copy(...).withdrawn).",
+    "`apps/library/library/notices.py`: line_positions calls library.member first so an unknown id raises UnknownMember, then finds each reservation's 1-based place in reservations_for of its isbn.",
+    "`apps/library/tests/test_notices.py`: a new file. Use a stand-in library with a real Catalog, member() and duck-typed reservation records, because part a's code is not present when this part is built."
+   ]
+  }
+ ],
+ "planned_by": {
+  "planner": "claude",
+  "model": "claude-opus-5-5",
+  "prompt": "planner.p3.md"
+ }
+}

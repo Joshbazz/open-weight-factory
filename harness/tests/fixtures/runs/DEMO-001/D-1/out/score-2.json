@@ -1,0 +1,268 @@
+{
+ "verdict": "fix",
+ "summary": "The reservation logic in loans.py, the notices module and the version-2 storage all match the ticket. The gate record shows the suite passes and no existing test was edited. I could not run tests myself because Bash/run-tests was denied in this session, so I relied on the gate record. One defect: storage writes reservations grouped by title rather than in the order they were placed. After a save and load, `reservations_of` and `line_positions` therefore list a member's reservations by title instead of oldest first.",
+ "criteria": [
+  [
+   "met",
+   "1. reserve raises NotNeeded with a free copy; otherwise returns Reservation (held_copy None), last i"
+  ],
+  [
+   "met",
+   "2. MAX_RESERVATIONS limit (LimitReached), AlreadyReserved, UnknownMember, UnknownBook"
+  ],
+  [
+   "met",
+   "3. Returned copy held for first in line not already holding; held copy not in free_copies"
+  ],
+  [
+   "met",
+   "4. lend to holder lends that copy and removes reservation; others get NoCopyFree; withdrawn hold dro"
+  ],
+  [
+   "met",
+   "5. cancel_reservation removes, NoSuchReservation, passes held copy on or frees it"
+  ],
+  [
+   "met",
+   "6. Several copies held at once, one per waiting member, in line order"
+  ],
+  [
+   "met",
+   "7. save/load keeps reservations, line order, placed, held_copy; to_dict version 2"
+  ],
+  [
+   "met",
+   "8. Version 1 file loads with no reservations; other versions raise StorageError"
+  ],
+  [
+   "met",
+   "9. hold_notices format, order by Catalog.books() then line, withdrawn/unheld give no line"
+  ],
+  [
+   "not_met",
+   "10. line_positions per member's reservations oldest first, place from 1; UnknownMember"
+  ],
+  [
+   "met",
+   "11. New tests in apps/library/tests and whole suite passes"
+  ]
+ ],
+ "holdouts": {
+  "count": 12,
+  "passed": 12,
+  "failed": 0,
+  "by_check": {
+   "1": "pass",
+   "2": "pass",
+   "3": "pass",
+   "4": "pass",
+   "5": "pass",
+   "6": "pass",
+   "7": "pass",
+   "8": "pass",
+   "9": "pass",
+   "10": "pass",
+   "11": "pass",
+   "12": "pass"
+  }
+ },
+ "suite_ok": true,
+ "gates_ok": true,
+ "verifier_usd": 0.4214,
+ "verifier_raw": {
+  "verdict": "fix",
+  "summary": "The reservation logic in loans.py, the notices module and the version-2 storage all match the ticket. The gate record shows the suite passes and no existing test was edited. I could not run tests myself because Bash/run-tests was denied in this session, so I relied on the gate record. One defect: storage writes reservations grouped by title rather than in the order they were placed. After a save and load, `reservations_of` and `line_positions` therefore list a member's reservations by title instead of oldest first.",
+  "criteria": [
+   {
+    "criterion": "1. reserve raises NotNeeded with a free copy; otherwise returns Reservation (held_copy None), last in reservations_for",
+    "status": "met",
+    "evidence": "loans.py reserve checks free_copies then appends; tests test_reserving_a_book_that_still_has_a_free_copy_is_not_needed and test_reserving_a_book_whose_copies_are_all_out_puts_the_member_last_in_line; suite passes per gate."
+   },
+   {
+    "criterion": "2. MAX_RESERVATIONS limit (LimitReached), AlreadyReserved, UnknownMember, UnknownBook",
+    "status": "met",
+    "evidence": "reserve: member(), catalog.book(), duplicate check, len(reservations_of) >= MAX_RESERVATIONS; tests test_a_member_has_at_most_three_reservations, test_reserving_the_same_title_twice_is_no_good, test_reserving_requires_a_member_and_a_title."
+   },
+   {
+    "criterion": "3. Returned copy held for first in line not already holding; held copy not in free_copies",
+    "status": "met",
+    "evidence": "give_back assigns to first reservation with held_copy None when the copy is not withdrawn; free_copies excludes held ids; tests test_a_copy_given_back_is_held_for_the_first_member_in_line, test_a_withdrawn_copy_is_not_held_when_it_comes_back."
+   },
+   {
+    "criterion": "4. lend to holder lends that copy and removes reservation; others get NoCopyFree; withdrawn hold dropped and lending goes on",
+    "status": "met",
+    "evidence": "lend loops the member's held reservation, drops a withdrawn hold, else lends and removes it; tests test_lending_to_the_member_a_copy_is_held_for_lends_them_that_copy, test_a_held_copy_is_not_lent_to_anyone_else, test_a_held_copy_that_was_withdrawn_is_dropped_and_lending_goes_on."
+   },
+   {
+    "criterion": "5. cancel_reservation removes, NoSuchReservation, passes held copy on or frees it",
+    "status": "met",
+    "evidence": "cancel_reservation; tests test_cancel_reservation_removes_it, test_cancelling_passes_the_held_copy_to_the_next_in_line, test_cancelling_when_nobody_else_waits_frees_the_copy."
+   },
+   {
+    "criterion": "6. Several copies held at once, one per waiting member, in line order",
+    "status": "met",
+    "evidence": "give_back skips members already holding; test_two_copies_can_be_held_at_once_one_per_waiter_in_line_order."
+   },
+   {
+    "criterion": "7. save/load keeps reservations, line order, placed, held_copy; to_dict version 2",
+    "status": "met",
+    "evidence": "storage.to_dict/from_dict; test_saving_then_loading_gives_back_the_same_reservations, test_the_file_is_version_two_and_keeps_reservations_title_by_title_in_line_order. Each title's line order is kept, but the order across titles is lost (see finding on criterion 10)."
+   },
+   {
+    "criterion": "8. Version 1 file loads with no reservations; other versions raise StorageError",
+    "status": "met",
+    "evidence": "from_dict accepts (1, 2) and ignores reservations for v1; test_a_version_one_file_loads_with_no_reservations, test_a_file_of_any_version_other_than_one_or_two_is_refused."
+   },
+   {
+    "criterion": "9. hold_notices format, order by Catalog.books() then line, withdrawn/unheld give no line",
+    "status": "met",
+    "evidence": "notices.hold_notices; test_hold_notices_orders_by_title_and_then_by_place_in_line, test_only_a_reservation_with_an_in_use_held_copy_gives_a_line, test_the_notices_over_a_real_library."
+   },
+   {
+    "criterion": "10. line_positions per member's reservations oldest first, place from 1; UnknownMember",
+    "status": "not_met",
+    "evidence": "Correct in memory (test_line_positions_counts_from_oldest_first, test_the_notices_over_a_real_library). After storage.save/load, the library's reservation list is in title order, so reservations_of and line_positions are no longer oldest first. Example: cy reserves 'Zed' on day 1 and 'Ada' on day 2; after a round trip both return Ada before Zed. No test covers this."
+   },
+   {
+    "criterion": "11. New tests in apps/library/tests and whole suite passes",
+    "status": "met",
+    "evidence": "Three new test files; gate record shows no failures after the change and no test edits."
+   }
+  ],
+  "test_edits": [],
+  "findings": [
+   {
+    "severity": "should_fix",
+    "where": "apps/library/library/storage.py:40-43 (to_dict 'reservations') with loans.py reservations_of / Library.restore",
+    "detail": "to_dict writes reservations grouped by title (`for book in library.catalog.books() for r in library.reservations_for(book.isbn)`), and Library.restore keeps the list in the order it was given. reservations_of filters `_reservations` in list order, so after a load a member's reservations come back in title order, not oldest first. This breaks the 'oldest first' promise of `reservations_of` and of `notices.line_positions` (criterion 10) for any member waiting for more than one title. Example: cy reserves 'Zed' on 2026-03-01 and 'Ada' on 2026-03-02. Before saving, `line_positions(lib, 'cy')` is [('Zed',1),('Ada',1)]; after save/load it is [('Ada',1),('Zed',1)]. Fix this way: add a public `Library.reservations()` that returns `list(self._reservations)` (every reservation in the order placed). Make to_dict write `[... for r in library.reservations()]` in that order, and have from_dict/restore keep the file order as they do now. Update test_the_file_is_version_two_and_keeps_reservations_title_by_title_in_line_order to the new order. Add a round-trip test in which a member reserves two titles whose title order is the reverse of their placed order and `reservations_of` stays oldest first after loading. After the fix: after `storage.save` then `storage.load`, `reservations_of(member)` and `line_positions(library, member)` are in the order the reservations were placed. Each title's `reservations_for` line order, `placed` and `held_copy` round-trip unchanged. The file keeps `version` 2 and the same item keys, and version 1 files still load with no reservations."
+   },
+   {
+    "severity": "note",
+    "where": "apps/library/library/loans.py:72-86 (lend) / tests/test_reservations.py test_a_held_copy_that_was_withdrawn_is_dropped_and_lending_goes_on",
+    "detail": "A member with a reservation but no copy held, who borrows a free copy of that title, keeps their reservation. The test asserts this after a withdrawn hold, so cy is still in line with a Dune copy out. The ticket's 'keeps their place' allows this reading, so the verdict does not depend on it. A later returned copy would then be held for someone who already has the title. After the fix: no change required. If the builder changes this, the reservation must still be removed when a held copy is lent."
+   }
+  ],
+  "repo_scope": [
+   {
+    "repo": "bookshelf",
+    "necessary": true,
+    "why": "The ticket asks for changes to apps/library (loans.py, storage.py, a new notices.py and tests), all in this repo."
+   }
+  ],
+  "holdouts": [
+   {
+    "check": 1,
+    "result": "pass"
+   },
+   {
+    "check": 2,
+    "result": "pass"
+   },
+   {
+    "check": 3,
+    "result": "pass"
+   },
+   {
+    "check": 4,
+    "result": "pass"
+   },
+   {
+    "check": 5,
+    "result": "pass"
+   },
+   {
+    "check": 6,
+    "result": "pass"
+   },
+   {
+    "check": 7,
+    "result": "pass"
+   },
+   {
+    "check": 8,
+    "result": "pass"
+   },
+   {
+    "check": 9,
+    "result": "pass"
+   },
+   {
+    "check": 10,
+    "result": "pass"
+   },
+   {
+    "check": 11,
+    "result": "pass"
+   },
+   {
+    "check": 12,
+    "result": "pass"
+   }
+  ]
+ },
+ "verifier_s": 64.7,
+ "grade_id": "ccd03a2b",
+ "suite": {
+  "run": 79,
+  "new_failures": []
+ },
+ "gates_hard": [],
+ "gates_fix": [],
+ "test_edits": [],
+ "files": [
+  "apps/library/library/loans.py",
+  "apps/library/library/notices.py",
+  "apps/library/library/storage.py",
+  "apps/library/tests/test_notices.py",
+  "apps/library/tests/test_reservations.py",
+  "apps/library/tests/test_storage_reservations.py"
+ ],
+ "changed_lines": 171,
+ "test_lines": 456,
+ "verifier_test_calls": 0,
+ "verifier_turns": 9,
+ "verifier_usage": {
+  "input_tokens": 10,
+  "cache_creation_input_tokens": 30864,
+  "cache_read_input_tokens": 144717,
+  "output_tokens": 7274,
+  "output_tokens_details": {
+   "thinking_tokens": 3038
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 30864,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2929,
+    "cache_read_input_tokens": 44755,
+    "cache_creation_input_tokens": 1862,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1862
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "verifier_prompt_chars": 7844,
+ "diff_chars": 33467,
+ "sub_verify_catch": {
+  "by": "file",
+  "opus_items": [
+   "storage.py"
+  ],
+  "sub_items": [],
+  "raised_first": []
+ }
+}

@@ -1,0 +1,275 @@
+{
+ "verdict": "fix",
+ "summary": "The library code meets every acceptance criterion when read: reserve, give_back, lend, cancel_reservation, storage v1/v2 and notices all do what the ticket asks, and the suite passes (69/69 in the junit report; gates.json has nothing in hard or fix and no test edits). Bash was denied in this session, so I could not run run-tests myself. The evidence is the code, the new tests and the junit report. One should_fix is left: tests/test_notices.py tests notices.py only against a hand-made stand-in Library and a duplicate Reservation class, never against the real Library. Its docstrings also say the real methods are 'not present yet', which is false. Criterion 11 wants new tests that cover the feature, so the notices tests must use the real Library.",
+ "criteria": [
+  [
+   "met",
+   "1. reserve raises NotNeeded with a free copy; otherwise returns a new Reservation (held_copy None) p"
+  ],
+  [
+   "met",
+   "2. MAX_RESERVATIONS limit -> LimitReached; duplicate -> AlreadyReserved; unknown member/title -> Unk"
+  ],
+  [
+   "met",
+   "3. A copy given back is held for the first member in line not already holding one; held copy not in "
+  ],
+  [
+   "met",
+   "4. lend gives the held copy and removes the reservation; others get NoCopyFree; a withdrawn hold is "
+  ],
+  [
+   "met",
+   "5. cancel_reservation removes, raises NoSuchReservation, passes a held copy on or frees it"
+  ],
+  [
+   "met",
+   "6. Several copies held at once, one per waiting member, in line order"
+  ],
+  [
+   "met",
+   "7. save/load keeps reservations, order, placed, held_copy; to_dict version is 2"
+  ],
+  [
+   "met",
+   "8. Version 1 file loads with no reservations; other versions raise StorageError"
+  ],
+  [
+   "met",
+   "9. hold_notices exact format, ordered by Catalog.books() then line, skipping unheld and withdrawn ho"
+  ],
+  [
+   "met",
+   "10. line_positions (title, place) oldest first; UnknownMember for unknown member"
+  ],
+  [
+   "met",
+   "11. New tests cover the above and the whole suite passes"
+  ]
+ ],
+ "holdouts": {
+  "count": 12,
+  "passed": 12,
+  "failed": 0,
+  "by_check": {
+   "1": "pass",
+   "2": "pass",
+   "3": "pass",
+   "4": "pass",
+   "5": "pass",
+   "6": "pass",
+   "7": "pass",
+   "8": "pass",
+   "9": "pass",
+   "10": "pass",
+   "11": "pass",
+   "12": "pass"
+  }
+ },
+ "suite_ok": true,
+ "gates_ok": true,
+ "verifier_usd": 0.5017,
+ "verifier_raw": {
+  "verdict": "fix",
+  "summary": "The library code meets every acceptance criterion when read: reserve, give_back, lend, cancel_reservation, storage v1/v2 and notices all do what the ticket asks, and the suite passes (69/69 in the junit report; gates.json has nothing in hard or fix and no test edits). Bash was denied in this session, so I could not run run-tests myself. The evidence is the code, the new tests and the junit report. One should_fix is left: tests/test_notices.py tests notices.py only against a hand-made stand-in Library and a duplicate Reservation class, never against the real Library. Its docstrings also say the real methods are 'not present yet', which is false. Criterion 11 wants new tests that cover the feature, so the notices tests must use the real Library.",
+  "criteria": [
+   {
+    "criterion": "1. reserve raises NotNeeded with a free copy; otherwise returns a new Reservation (held_copy None) placed last in reservations_for",
+    "status": "met",
+    "evidence": "loans.py Library.reserve checks free_copies first and then appends. Tests: test_reserving_a_title_that_has_a_free_copy_is_not_needed, test_reserve_with_no_free_copy_joins_the_end_of_the_line (both pass in junit)."
+   },
+   {
+    "criterion": "2. MAX_RESERVATIONS limit -> LimitReached; duplicate -> AlreadyReserved; unknown member/title -> UnknownMember/UnknownBook",
+    "status": "met",
+    "evidence": "reserve(): self.member(), catalog.book(), the any(...) duplicate check, and len(reservations_of) >= MAX_RESERVATIONS. Tests: test_a_member_waits_in_at_most_three_lines, test_a_second_reservation_on_the_same_title_is_refused, test_reserving_checks_the_member_and_the_title."
+   },
+   {
+    "criterion": "3. A copy given back is held for the first member in line not already holding one; held copy not in free_copies",
+    "status": "met",
+    "evidence": "give_back calls _hold_for_next, which skips reservations that already hold an in-use copy. free_copies leaves out held ids. Test: test_a_copy_given_back_is_held_for_the_first_waiting_member."
+   },
+   {
+    "criterion": "4. lend gives the held copy and removes the reservation; others get NoCopyFree; a withdrawn hold is dropped and lend goes on as normal",
+    "status": "met",
+    "evidence": "lend: the LimitReached check comes first, then _held_for (which clears a withdrawn hold), then the held copy or free_copies. Tests: test_lend_gives_the_member_the_copy_held_for_them, test_no_copy_free_when_every_in_use_copy_is_held, test_a_withdrawn_held_copy_is_not_lent, test_a_withdrawn_hold_is_dropped_and_lend_goes_on_as_if_nothing_were_held."
+   },
+   {
+    "criterion": "5. cancel_reservation removes, raises NoSuchReservation, passes a held copy on or frees it",
+    "status": "met",
+    "evidence": "cancel_reservation removes the reservation, then calls _hold_for_next(held). Tests: test_cancelling_passes_the_held_copy_on_and_then_frees_it, test_cancelling_raises_when_there_is_nothing_to_cancel, test_cancelling_does_not_hand_out_a_withdrawn_copy."
+   },
+   {
+    "criterion": "6. Several copies held at once, one per waiting member, in line order",
+    "status": "met",
+    "evidence": "_hold_for_next skips members who already hold a copy. Test: test_a_title_with_several_copies_has_several_held_in_line_order."
+   },
+   {
+    "criterion": "7. save/load keeps reservations, order, placed, held_copy; to_dict version is 2",
+    "status": "met",
+    "evidence": "storage.to_dict writes library.reservations() in the order they were joined, and from_dict restores them. Tests: test_reservations_come_back_from_their_file_in_line_order, test_a_round_trip_keeps_a_member_s_reservations_oldest_first."
+   },
+   {
+    "criterion": "8. Version 1 file loads with no reservations; other versions raise StorageError",
+    "status": "met",
+    "evidence": "from_dict accepts VERSION or LEGACY_VERSIONS and reads reservations with data.get('reservations', []). Tests: test_a_version_one_file_still_loads_with_no_reservations, test_any_other_version_is_refused[0/3/99]."
+   },
+   {
+    "criterion": "9. hold_notices exact format, ordered by Catalog.books() then line, skipping unheld and withdrawn holds",
+    "status": "met",
+    "evidence": "notices.hold_notices walks catalog.books() (sorted by title), then reservations_for, skips None and withdrawn holds, and uses the member's name. Tests exist in test_notices.py but run against a stand-in Library (see finding)."
+   },
+   {
+    "criterion": "10. line_positions (title, place) oldest first; UnknownMember for unknown member",
+    "status": "met",
+    "evidence": "notices.line_positions calls library.member() first, then reservations_of and line.index+1. Tests exist in test_notices.py but use the stand-in Library (see finding)."
+   },
+   {
+    "criterion": "11. New tests cover the above and the whole suite passes",
+    "status": "met",
+    "evidence": "junit: 69 tests, 0 failures. test_reservations.py covers criteria 1-8 on the real Library. The notices tests do not use the real Library (should_fix finding)."
+   }
+  ],
+  "holdouts": [
+   {
+    "check": 1,
+    "result": "pass"
+   },
+   {
+    "check": 2,
+    "result": "pass"
+   },
+   {
+    "check": 3,
+    "result": "pass"
+   },
+   {
+    "check": 4,
+    "result": "pass"
+   },
+   {
+    "check": 5,
+    "result": "pass"
+   },
+   {
+    "check": 6,
+    "result": "pass"
+   },
+   {
+    "check": 7,
+    "result": "pass"
+   },
+   {
+    "check": 8,
+    "result": "pass"
+   },
+   {
+    "check": 9,
+    "result": "pass"
+   },
+   {
+    "check": 10,
+    "result": "pass"
+   },
+   {
+    "check": 11,
+    "result": "pass"
+   },
+   {
+    "check": 12,
+    "result": "pass"
+   }
+  ],
+  "test_edits": [],
+  "findings": [
+   {
+    "severity": "should_fix",
+    "where": "apps/library/tests/test_notices.py:18-67 (Reservation stand-in, StandInLibrary, library fixture)",
+    "detail": "The notices tests never use the real library.loans.Library or library.loans.Reservation. They define their own duplicate Reservation dataclass and a StandInLibrary subclass that overrides reservations_for and reservations_of with its own list, and holds are set by poking held_copy through a test-only hold() method. The docstrings say the real reservation methods are 'not present yet', which is false in this change. As a result, nothing checks that hold_notices and line_positions work with the real reserve / give_back / cancel_reservation / Catalog.withdraw_copy flow, and a change to the real Library's line order would not be caught. After the fix: test_notices.py imports Library (and Reservation if it needs it) from library.loans, has no stand-in classes or 'part a' wording, and builds its state only through the real API (catalog.add_book/add_copy, join, lend, reserve, give_back, cancel_reservation, catalog.withdraw_copy). It keeps the same assertions: exact line format with the member's name, order by Catalog.books() title and then place in line, no line for an unheld or withdrawn hold, line_positions oldest first counting from 1, [] for a member waiting for nothing, UnknownMember for an unknown member, and notices leaving the library unchanged. Add one line_positions case where a member ahead cancels and the place moves up. No production code changes are needed."
+   },
+   {
+    "severity": "note",
+    "where": "apps/library/library/loans.py:75-87 (lend, no-hold path)",
+    "detail": "A member who is in line without a held copy and borrows a free copy of that title (for example after their withdrawn hold was dropped) keeps their reservation, so the next copy given back is held for someone who already has the title. The ticket's wording ('keeps their place \u2026 goes on as if no copy were held') allows this, and test_a_withdrawn_hold_is_dropped_and_lend_goes_on_as_if_nothing_were_held asserts it. It is noted for the reader and does not need a change. After the fix: no change is required here; keep the current behaviour unless the ticket owner decides otherwise."
+   },
+   {
+    "severity": "note",
+    "where": "apps/library/library/storage.py:284",
+    "detail": "`data.get('version') not in (VERSION, *LEGACY_VERSIONS)` also accepts `true` and `1.0`, because they compare equal to 1. The base check (`!= 1`) behaved the same way, so this was already there before the change. After the fix: no change is required for this ticket."
+   }
+  ],
+  "repo_scope": [
+   {
+    "repo": "bookshelf",
+    "necessary": true,
+    "why": "The ticket's feature lives entirely in apps/library: loans.py, the new notices.py, storage.py and the new tests. Nothing outside apps/library was touched."
+   }
+  ]
+ },
+ "verifier_s": 73.8,
+ "grade_id": "228a9cf1",
+ "suite": {
+  "run": 69,
+  "new_failures": []
+ },
+ "gates_hard": [],
+ "gates_fix": [],
+ "test_edits": [],
+ "files": [
+  "apps/library/library/loans.py",
+  "apps/library/library/notices.py",
+  "apps/library/library/storage.py",
+  "apps/library/tests/test_notices.py",
+  "apps/library/tests/test_reservations.py"
+ ],
+ "changed_lines": 184,
+ "test_lines": 408,
+ "verifier_test_calls": 0,
+ "verifier_turns": 11,
+ "verifier_usage": {
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 35895,
+  "cache_read_input_tokens": 240503,
+  "output_tokens": 8321,
+  "output_tokens_details": {
+   "thinking_tokens": 3194
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 35895,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 3099,
+    "cache_read_input_tokens": 49517,
+    "cache_creation_input_tokens": 2131,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 2131
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "verifier_prompt_chars": 7844,
+ "diff_chars": 32215,
+ "sub_verify_catch": {
+  "by": "file",
+  "opus_items": [
+   "test_notices.py"
+  ],
+  "sub_items": [
+   "loans.py",
+   "storage.py"
+  ],
+  "raised_first": []
+ }
+}

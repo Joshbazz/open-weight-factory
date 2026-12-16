@@ -1,0 +1,15 @@
+{
+ "before": {
+  "run": 69,
+  "new_failures": [],
+  "s": 5.8,
+  "crashed": false,
+  "junit": "check-02-bookshelf-library.xml"
+ },
+ "repaired": false,
+ "contract_mismatches": {
+  "new_failures_at_assembly": [],
+  "same_file": [],
+  "conflicts": 0
+ }
+}

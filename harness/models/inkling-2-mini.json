@@ -1,0 +1,28 @@
+{
+ "name": "inkling-2-mini",
+ "display": "Inkling 2 Mini",
+ "aka": ["inkling"],
+ "efforts": ["xhigh", "medium", "low"],
+ "claude_effort": "medium",
+ "note": "Thinking Machines' Inkling 2 Mini (S34, S35). The vLLM main nightly, whichever the index had that day (the index keeps one wheel, so it cannot be pinned), the model's own chat template, DSpark drafting in place of MTP. Its sessions ran at effort medium; the other two efforts are as its chat template was read (S34: \"it reads the same reasoning_effort variable\") and have not been run.",
+ "serving": {
+  "vllm": {
+   "repo": "thinkingmachines/Inkling-2-Mini",
+   "dir": "/root/inkling",
+   "install": "nightly",
+   "venv": "/root/vn",
+   "lock": "",
+   "pip": "",
+   "indexes": ["https://wheels.vllm.ai/nightly", "https://download.pytorch.org/whl/cu130"],
+   "also_install": [],
+   "cache_args": [],
+   "parser_args": ["--reasoning-parser", "inkling", "--enable-auto-tool-choice", "--tool-call-parser", "inkling"],
+   "more_args": [],
+   "template": "",
+   "draft_args": ["--speculative-config", "{\"method\":\"dspark\",\"num_speculative_tokens\":{tokens},\"draft_sample_method\":\"probabilistic\"}"],
+   "draft_tokens": 7,
+   "draft_may_be_refused": false,
+   "env": []
+  }
+ }
+}

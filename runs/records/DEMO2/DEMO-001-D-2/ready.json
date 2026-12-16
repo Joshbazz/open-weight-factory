@@ -1,0 +1,10 @@
+{
+ "verdict_sfx": "-2",
+ "verifier": "pass",
+ "contract": null,
+ "gates_ok": true,
+ "suite_ok": true,
+ "ci": null,
+ "ready_for_merge": true,
+ "post": "PASS: ready to merge"
+}

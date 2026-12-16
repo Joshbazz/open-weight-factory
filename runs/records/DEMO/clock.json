@@ -1,0 +1,18 @@
+{
+ "machine_rented": 1797377905.068583,
+ "machine": "POD-ID",
+ "provider": "runpod",
+ "usd_per_hour": 2.69,
+ "setup_start": 1797378688.297597,
+ "harness_version": "qwen3.8-27b.v11",
+ "tickets": [
+  "DEMO-001"
+ ],
+ "rounds": {
+  "DEMO-001": {
+   "round_start": 1797378797.8230882,
+   "round_end": 1797379815.748372
+  }
+ },
+ "machine_stopped": 1797379858.1548412
+}

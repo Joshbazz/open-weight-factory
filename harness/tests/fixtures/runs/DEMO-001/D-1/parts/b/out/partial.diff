@@ -1,0 +1,36 @@
+diff --git a/apps/library/library/storage.py b/apps/library/library/storage.py
+index 3fc84f5..0c10d09 100644
+--- a/apps/library/library/storage.py
++++ b/apps/library/library/storage.py
+@@ -1,14 +1,15 @@
+ """A library kept in one JSON file.
+ 
+-    {"version": 1,
+-     "books":   [{"isbn": ..., "title": ..., "author": ...}],
+-     "copies":  [{"id": ..., "isbn": ..., "withdrawn": false}],
+-     "members": [{"id": ..., "name": ...}],
+-     "loans":   [{"copy_id": ..., "member_id": ..., "out": "2026-01-05", "due": "2026-01-26",
+-                  "returned": null, "renewed": false}]}
++    {"version": 2,
++     "books":        [{"isbn": ..., "title": ..., "author": ...}],
++     "copies":       [{"id": ..., "isbn": ..., "withdrawn": false}],
++     "members":      [{"id": ..., "name": ...}],
++     "loans":        [{"copy_id": ..., "member_id": ..., "out": "2026-01-05", "due": "2026-01-26",
++                       "returned": null, "renewed": false}],
++     "reservations": [{"member_id": ..., "isbn": ..., "placed": "2026-01-05", "held_copy": null}]}
+ 
+ Days are written as ISO dates. `save` writes the whole file beside the old one and then swaps them, so a crash
+-in the middle leaves the old file as it was.
++in the middle leaves the old file as it was. A version 1 file has no `reservations` and loads with none.
+ """
+ from __future__ import annotations
+ 
+@@ -20,7 +21,7 @@ from pathlib import Path
+ from .catalog import Book, Catalog, Copy
+ from .loans import Library, Loan, Member
+ 
+-VERSION = 1
++VERSION = 2
+ 
+ 
+ class StorageError(Exception):

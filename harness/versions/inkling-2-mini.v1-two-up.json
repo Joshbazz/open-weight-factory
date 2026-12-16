@@ -1,0 +1,55 @@
+{
+ "id": "inkling-2-mini.v1-two-up",
+ "model": "thinkingmachines/Inkling-2-Mini",
+ "server": "vLLM main nightly (S34 dev1215, S35 dev1226; not pinned), DSpark 7 drafted tokens, inkling reasoning and tool parsers, the model's own chat template; served under the name qwen3.8-27b",
+ "pod_env": {
+  "LAB_MODEL": "inkling",
+  "LAB_SERVER": "vllm",
+  "LAB_MTP": "1",
+  "LAB_HARNESS": "dsh",
+  "LAB_SLOTS": "8",
+  "LAB_CTX": "262144",
+  "LAB_DSH_CTX": "262144",
+  "LAB_VLLM_EFFORT": "medium",
+  "LAB_WATCHDOG_S": "1500"
+ },
+ "first_run": "S39",
+ "runs": [
+  "S39"
+ ],
+ "shape": "s29 simple shape + CI at the gate (S32)",
+ "round_env": {
+  "LAB_SPEC": "0",
+  "LAB_HARNESS": "dsh",
+  "LAB_PLAN": "plans/<ticket>.s29.json",
+  "LAB_INTEGRATE": "0",
+  "LAB_MAX_RETRIES": "1",
+  "LAB_GATE": "pod",
+  "LAB_VERDICTS": "1",
+  "LAB_SIDE_REVIEW": "0",
+  "LAB_PART_REVIEW": "0",
+  "LAB_FINDING_TESTS": "0",
+  "LAB_ESCALATE": "0",
+  "LAB_VERDICT_MEMORY": "0",
+  "LAB_RETRY_NOTES": "0",
+  "LAB_SUBVERIFY": "1",
+  "LAB_CI": "1",
+  "LAB_GATE_CI": "1",
+  "LAB_CI_RETRY": "1"
+ },
+ "verifier": "factory Opus verifier, one call, one retry, one more call",
+ "repo_commit_when_written": "9ae187f",
+ "note": "inkling-2-mini.v1 with one change: two tickets' rounds run at the same time on one pod (lab.py add-base loads the second ticket's base; each ticket keeps its own round, plan, gates and verdict). No change to prompts, switches or the server. Josh 11-24: several tickets on one machine session.",
+ "two_up": {
+  "tickets_per_pod": 2,
+  "how": "session-up.sh for the first ticket, `lab.py add-base` for the second, then two `lab.py round` processes side by side"
+ },
+ "files_sha256_12": {
+  "lab.py": "476d75af9af2",
+  "pod/serve-vllm.sh": "e1e106bb99b8",
+  "pod/session-up.sh": "8680b6763e23",
+  "pod/agent-dsh.sh": "7fe96814e8bb",
+  "prompts/builder.dsh.md": "71ca47b644a8",
+  "bin/local_ci.py": "c9e2456e73bc"
+ }
+}

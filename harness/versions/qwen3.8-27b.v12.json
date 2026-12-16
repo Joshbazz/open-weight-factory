@@ -1,0 +1,43 @@
+{
+ "id": "qwen3.8-27b.v12",
+ "model": "Qwen/Qwen3.8-27B-FP8",
+ "server": "vLLM 0.33.0, MTP 3 drafted tokens, qwen3 reasoning parser, qwen3_coder tool parser, lab chat template, kv cache fp8, text-only (--language-model-only), FlashInfer prebuilt kernels",
+ "pod_env": {
+  "LAB_SERVER": "vllm",
+  "LAB_MTP": "1",
+  "LAB_HARNESS": "dsh",
+  "LAB_SLOTS": "12",
+  "LAB_CTX": "262144",
+  "LAB_DSH_CTX": "262144",
+  "LAB_VLLM_EFFORT": "medium",
+  "LAB_WATCHDOG_S": "1500",
+  "LAB_VLLM_LOCK": "vllm-0.33.0-fi.lock.txt",
+  "LAB_VLLM_TEXT_ONLY": "1",
+  "LAB_SERVER_EARLY": "1"
+ },
+ "round_env": {
+  "LAB_SPEC": "0",
+  "LAB_HARNESS": "dsh",
+  "LAB_PLAN": "plans/<ticket>.demo2.json",
+  "LAB_INTEGRATE": "0",
+  "LAB_MAX_RETRIES": "1",
+  "LAB_GATE": "pod",
+  "LAB_VERDICTS": "1",
+  "LAB_SIDE_REVIEW": "0",
+  "LAB_PART_REVIEW": "0",
+  "LAB_FINDING_TESTS": "0",
+  "LAB_ESCALATE": "0",
+  "LAB_VERDICT_MEMORY": "0",
+  "LAB_RETRY_NOTES": "0",
+  "LAB_SUBVERIFY": "1",
+  "LAB_CI": "0",
+  "LAB_GATE_CI": "0",
+  "LAB_CI_RETRY": "0",
+  "LAB_JUDGE_NOTES": "verifier.all-findings.md"
+ },
+ "runs": [],
+ "first_run": null,
+ "shape": "qwen3.8-27b.v11 with the plan named demo2 in place of demo; nothing else changed",
+ "verifier": "the kit's verifier prompt (kit/prompts/verifier.md) through `claude`, one call, one retry, one more call, plus prompts/verifier.all-findings.md",
+ "note": "2026-12-15, after S51: v11's round of DEMO-001 was sent back twice, both times for what the plan `demo` set up (storage and notices built without the reservation code, so tested on stand-ins; and reservations restored in the file's order). The planner was asked again, ticket unchanged: `demo2` has two parts, with loans.py and storage.py in one. v11 is frozen by S51."
+}

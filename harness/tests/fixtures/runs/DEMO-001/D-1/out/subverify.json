@@ -1,0 +1,25 @@
+{
+ "kept": [],
+ "duplicates": [],
+ "dropped": [],
+ "per_part": {
+  "a": {
+   "raised": 0,
+   "kept": 0,
+   "parsed": true,
+   "partial": false
+  },
+  "b": {
+   "raised": 0,
+   "kept": 0,
+   "parsed": true,
+   "partial": false
+  },
+  "c": {
+   "raised": 0,
+   "kept": 0,
+   "parsed": true,
+   "partial": false
+  }
+ }
+}

@@ -1,0 +1,2 @@
+{"type": "lab", "subtype": "init", "harness": "dsh", "model": "qwen3.8-27b"}
+{"type": "result", "subtype": "success", "harness": "dsh", "is_error": false, "terminal_reason": "completed", "num_turns": 9, "result": "\n\n```json\n{\"findings\": []}\n```", "usage": {"output_tokens": 7738, "peak_input_tokens": 27911}, "tool_calls": 11, "tool_errors": 0}

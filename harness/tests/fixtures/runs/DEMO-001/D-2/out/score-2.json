@@ -1,0 +1,263 @@
+{
+ "verdict": "pass",
+ "summary": "The change meets all 11 acceptance criteria and is ready to merge. The full suite passes (70 tests). The gate record has nothing in hard or fix and no test edits. I also wrote scenario checks of my own and ran them as doctests in .loop/verification.md: line order, holds, cancelling, limits, ISBN forms, storage round-trip, loading a version 1 file, and notices. They all pass. I found no blockers, only one non-blocking note.",
+ "criteria": [
+  [
+   "met",
+   "1. reserve raises NotNeeded when a copy is free; otherwise it returns a new Reservation with held_co"
+  ],
+  [
+   "met",
+   "2. MAX_RESERVATIONS raises LimitReached; also AlreadyReserved, UnknownMember, UnknownBook"
+  ],
+  [
+   "met",
+   "3. A copy given back is held for the first member in line not already holding one, and a held copy i"
+  ],
+  [
+   "met",
+   "4. lend to the holder lends the held copy and removes the reservation; anyone else gets NoCopyFree; "
+  ],
+  [
+   "met",
+   "5. cancel_reservation removes the reservation, raises NoSuchReservation when there is none, and pass"
+  ],
+  [
+   "met",
+   "6. Several copies can be held at once, one per member, in line order"
+  ],
+  [
+   "met",
+   "7. save/load keeps the reservations in order with placed and held_copy; version is 2"
+  ],
+  [
+   "met",
+   "8. A version 1 file loads with no reservations; any other version raises StorageError"
+  ],
+  [
+   "met",
+   "9. hold_notices has the exact format, is ordered by catalog title and then by place in line, and ski"
+  ],
+  [
+   "met",
+   "10. line_positions gives (title, place) oldest first, and an unknown member raises UnknownMember"
+  ],
+  [
+   "met",
+   "11. New tests cover the above and the whole suite passes"
+  ]
+ ],
+ "holdouts": {
+  "count": 12,
+  "passed": 12,
+  "failed": 0,
+  "by_check": {
+   "1": "pass",
+   "2": "pass",
+   "3": "pass",
+   "4": "pass",
+   "5": "pass",
+   "6": "pass",
+   "7": "pass",
+   "8": "pass",
+   "9": "pass",
+   "10": "pass",
+   "11": "pass",
+   "12": "pass"
+  }
+ },
+ "suite_ok": true,
+ "gates_ok": true,
+ "verifier_usd": 0.5485,
+ "verifier_raw": {
+  "verdict": "pass",
+  "summary": "The change meets all 11 acceptance criteria and is ready to merge. The full suite passes (70 tests). The gate record has nothing in hard or fix and no test edits. I also wrote scenario checks of my own and ran them as doctests in .loop/verification.md: line order, holds, cancelling, limits, ISBN forms, storage round-trip, loading a version 1 file, and notices. They all pass. I found no blockers, only one non-blocking note.",
+  "criteria": [
+   {
+    "criterion": "1. reserve raises NotNeeded when a copy is free; otherwise it returns a new Reservation with held_copy None, placed last in line",
+    "status": "met",
+    "evidence": "loans.py:148-160. Tests: test_reserving_a_title_that_has_a_free_copy_is_not_needed and test_reserve_with_no_free_copy_joins_the_end_of_the_line pass."
+   },
+   {
+    "criterion": "2. MAX_RESERVATIONS raises LimitReached; also AlreadyReserved, UnknownMember, UnknownBook",
+    "status": "met",
+    "evidence": "loans.py:150-157. Tests: test_a_member_waits_in_at_most_three_lines, test_a_second_reservation_on_the_same_title_is_refused and test_reserving_checks_the_member_and_the_title pass."
+   },
+   {
+    "criterion": "3. A copy given back is held for the first member in line not already holding one, and a held copy is not in free_copies",
+    "status": "met",
+    "evidence": "give_back calls _hold_for_next (loans.py:198-213), and free_copies excludes held copies (loans.py:112-116). Test: test_a_copy_given_back_is_held_for_the_first_waiting_member, plus my scenario with two copies."
+   },
+   {
+    "criterion": "4. lend to the holder lends the held copy and removes the reservation; anyone else gets NoCopyFree; a withdrawn hold is dropped",
+    "status": "met",
+    "evidence": "loans.py:118-136 and _held_for at 188-196. Tests: test_lend_gives_the_member_the_copy_held_for_them, test_no_copy_free_when_every_in_use_copy_is_held, test_a_withdrawn_held_copy_is_not_lent and test_a_withdrawn_hold_is_dropped_and_lend_goes_on_as_if_nothing_were_held."
+   },
+   {
+    "criterion": "5. cancel_reservation removes the reservation, raises NoSuchReservation when there is none, and passes on or frees the held copy",
+    "status": "met",
+    "evidence": "loans.py:162-172. Tests: test_cancelling_passes_the_held_copy_on_and_then_frees_it, test_cancelling_raises_when_there_is_nothing_to_cancel and test_cancelling_does_not_hand_out_a_withdrawn_copy."
+   },
+   {
+    "criterion": "6. Several copies can be held at once, one per member, in line order",
+    "status": "met",
+    "evidence": "Test: test_a_title_with_several_copies_has_several_held_in_line_order passes."
+   },
+   {
+    "criterion": "7. save/load keeps the reservations in order with placed and held_copy; version is 2",
+    "status": "met",
+    "evidence": "storage.py to_dict and from_dict. Tests: test_reservations_come_back_from_their_file_in_line_order and test_a_round_trip_keeps_a_member_s_reservations_oldest_first."
+   },
+   {
+    "criterion": "8. A version 1 file loads with no reservations; any other version raises StorageError",
+    "status": "met",
+    "evidence": "storage.py from_dict version check and data.get('reservations', []). Tests: test_a_version_one_file_still_loads_with_no_reservations and test_any_other_version_is_refused[0,3,99]."
+   },
+   {
+    "criterion": "9. hold_notices has the exact format, is ordered by catalog title and then by place in line, and skips unheld or withdrawn holds",
+    "status": "met",
+    "evidence": "notices.py:11-23. All four hold_notices tests in test_notices.py pass."
+   },
+   {
+    "criterion": "10. line_positions gives (title, place) oldest first, and an unknown member raises UnknownMember",
+    "status": "met",
+    "evidence": "notices.py:26-36. The line_positions tests in test_notices.py pass, including test_a_place_moves_up_when_the_member_ahead_cancels."
+   },
+   {
+    "criterion": "11. New tests cover the above and the whole suite passes",
+    "status": "met",
+    "evidence": "`run-tests bookshelf library`: 70 passed. The gate record shows no new failures."
+   }
+  ],
+  "holdouts": [
+   {
+    "check": 1,
+    "result": "pass"
+   },
+   {
+    "check": 2,
+    "result": "pass"
+   },
+   {
+    "check": 3,
+    "result": "pass"
+   },
+   {
+    "check": 4,
+    "result": "pass"
+   },
+   {
+    "check": 5,
+    "result": "pass"
+   },
+   {
+    "check": 6,
+    "result": "pass"
+   },
+   {
+    "check": 7,
+    "result": "pass"
+   },
+   {
+    "check": 8,
+    "result": "pass"
+   },
+   {
+    "check": 9,
+    "result": "pass"
+   },
+   {
+    "check": 10,
+    "result": "pass"
+   },
+   {
+    "check": 11,
+    "result": "pass"
+   },
+   {
+    "check": 12,
+    "result": "pass"
+   }
+  ],
+  "test_edits": [],
+  "findings": [
+   {
+    "severity": "note",
+    "where": "apps/library/library/loans.py:126-130",
+    "detail": "A member can be waiting with no copy held and still borrow a free copy that nobody holds. This happens when a copy is added with add_copy while people wait, or after the member's withdrawn hold has been dropped. The member gets the loan and keeps their reservation, so a later returned copy will be held for them as well. A copy added with add_copy while people wait is also free for anyone, including people not in line. The ticket does not say what should happen in either case, so this does not change the verdict. After the fix: no change is required; if the ticket owner wants a loan of any copy to end the member's reservation for that title, that is a separate ticket."
+   }
+  ],
+  "repo_scope": [
+   {
+    "repo": "bookshelf",
+    "necessary": true,
+    "why": "The ticket asks for changes to apps/library: loans.py, storage.py, a new notices.py and new tests. Every file the change touched is one of those, and nothing outside them was touched."
+   }
+  ]
+ },
+ "verifier_s": 86.9,
+ "grade_id": "d8635280",
+ "suite": {
+  "run": 70,
+  "new_failures": []
+ },
+ "gates_hard": [],
+ "gates_fix": [],
+ "test_edits": [],
+ "files": [
+  "apps/library/library/loans.py",
+  "apps/library/library/notices.py",
+  "apps/library/library/storage.py",
+  "apps/library/tests/test_notices.py",
+  "apps/library/tests/test_reservations.py"
+ ],
+ "changed_lines": 184,
+ "test_lines": 392,
+ "verifier_test_calls": 3,
+ "verifier_turns": 13,
+ "verifier_usage": {
+  "input_tokens": 16,
+  "cache_creation_input_tokens": 38002,
+  "cache_read_input_tokens": 300211,
+  "output_tokens": 9219,
+  "output_tokens_details": {
+   "thinking_tokens": 2427
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 38002,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2145,
+    "cache_read_input_tokens": 52943,
+    "cache_creation_input_tokens": 812,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 812
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "verifier_prompt_chars": 7844,
+ "diff_chars": 31510,
+ "sub_verify_catch": {
+  "by": "file",
+  "opus_items": [],
+  "sub_items": [
+   "loans.py",
+   "storage.py"
+  ],
+  "raised_first": []
+ }
+}

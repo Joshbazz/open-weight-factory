@@ -1,0 +1,8 @@
+[project]
+name = "library"
+version = "1.0.0"
+description = "The records of a lending library: its catalog, its loans, and a file to keep them in."
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

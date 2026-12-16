@@ -1,0 +1,41 @@
+{
+ "session": {
+  "rc": 0,
+  "timed_out": false,
+  "final_reason": "completed",
+  "s": 137.1
+ },
+ "retry_number": 1,
+ "findings_sent": 3,
+ "attempts": [
+  {
+   "session": {
+    "rc": 0,
+    "timed_out": false,
+    "final_reason": "completed",
+    "s": 137.1
+   },
+   "dir": "retry",
+   "changed": true,
+   "red": [],
+   "why": ""
+  }
+ ],
+ "gate": {
+  "before": {
+   "run": 70,
+   "new_failures": [],
+   "s": 5.5,
+   "crashed": false,
+   "junit": "check-03-bookshelf-library.xml"
+  },
+  "repaired": false
+ },
+ "guard": {
+  "protected_tests": 31,
+  "protected_criteria": 11,
+  "still_passing": 31,
+  "gone": [],
+  "failing": []
+ }
+}

@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factory runs</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f6f6f4; --surface: #ffffff; --line: #e3e3e0; --grid: #ececea;
+  --text: #191919; --muted: #666666;
+  --series: #257de0; --band: #dbe9fb; --band-2: #b6d5f8;
+  --good: #0aac23; --critical: #dc3c3d; --serious: #f18a59; --warning: #fbb315; --none: #b9b9b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #111111; --surface: #191919; --line: #333333; --grid: #2a2a2a;
+    --text: #efefef; --muted: #9c9c9c;
+    --series: #338ced; --band: #1b3a5f; --band-2: #1757ac;
+    --none: #5c5c5c;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #111111; --surface: #191919; --line: #333333; --grid: #2a2a2a;
+  --text: #efefef; --muted: #9c9c9c;
+  --series: #338ced; --band: #1b3a5f; --band-2: #1757ac;
+  --none: #5c5c5c;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text);
+       font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 0 0 2px; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 16px 0; }
+select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line);
+         border-radius: 6px; padding: 5px 8px; max-width: 100%; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.tile, .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.tile b { display: block; font-size: 26px; font-weight: 600; line-height: 1.2; }
+.hero { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 20px 32px; align-items: start; }
+.hero .figure { font-size: 56px; font-weight: 650; line-height: 1; letter-spacing: -0.02em; }
+.hero dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; }
+.hero dt { color: var(--muted); }
+.hero dd { margin: 0; font-variant-numeric: tabular-nums; }
+.meters { display: grid; grid-template-columns: minmax(110px, 190px) 1fr minmax(150px, auto); gap: 7px 12px; align-items: center; }
+.meters .track { height: 12px; border-radius: 6px; background: var(--band); overflow: hidden; }
+.meters .track span { display: block; height: 100%; border-radius: 6px; background: var(--series); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 32px; }
+h3 { font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+@media (max-width: 760px) { .hero, .pair { grid-template-columns: 1fr; } .meters { grid-template-columns: 1fr; } }
+.card { margin-bottom: 16px; }
+.card > p { margin-bottom: 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 8px 0 4px; color: var(--muted); font-size: 13px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--muted); font-size: 12px; }
+svg text.strong { fill: var(--text); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.agree { display: grid; grid-template-columns: minmax(150px, 230px) 1fr minmax(120px, auto); gap: 6px 12px;
+         align-items: center; }
+.agree .bar { display: flex; gap: 2px; height: 14px; }
+.agree .bar span { border-radius: 3px; min-width: 4px; }
+.split { color: var(--text); font-weight: 600; }
+#tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--text);
+       border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: 12.5px;
+       box-shadow: 0 4px 14px rgba(0,0,0,.18); display: none; max-width: 300px; z-index: 5; }
+@media (max-width: 560px) { .agree { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Factory runs</h1>
+  <p class="muted" id="made"></p>
+
+  <div class="filters">
+    <label>Ticket <select id="ticket"></select></label>
+    <span class="muted">The filter applies to every chart and the table.</span>
+  </div>
+
+  <section class="card">
+    <h2>Goodput</h2>
+    <p class="muted">Of the rounds that recorded an outcome, the share that were good: <span id="objectives"></span>.
+      Raw throughput says how much work was done; goodput says how much of it was any use.</p>
+    <div class="hero">
+      <div><div class="figure" id="goodput-figure"></div><p class="muted" id="goodput-count"></p></div>
+      <dl id="goodput-facts"></dl>
+    </div>
+    <div class="pair">
+      <div><h3>By ticket</h3><div class="meters" id="goodput-ticket"></div></div>
+      <div><h3>By harness version</h3><div class="meters" id="goodput-version"></div></div>
+      <div><h3>By how many files the ticket's reference change touches</h3><div class="meters" id="goodput-files"></div></div>
+      <div><h3>By how many lines it changes</h3><div class="meters" id="goodput-lines"></div></div>
+    </div>
+    <p class="muted" style="margin-top:10px">The bands are borrowed from a public benchmark, not fitted here: agents there
+      succeed under 10% of the time once a patch touches three or more files or more than a hundred lines. A ticket's
+      reference change is the factory's own merged one.</p>
+  </section>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card">
+    <h2>What each ticket is up against</h2>
+    <p class="muted">From the ticket's reference change, its files' past in the year before the base, and its own text.
+      Composite is files + hunks + lines/10. Spread runs from 0 (all in one file) to 1 (every file the same share).
+      Goodput is beside it so the two can be read together.</p>
+    <div class="scroll"><table id="ticket-rows"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Rounds by ticket, by how they ended</h2>
+    <p class="muted">A round is plan, build and verdict on one ticket. Rounds of the old harness did not record an
+      outcome; they are shown, not counted as either.</p>
+    <div class="legend" id="outcome-legend"></div>
+    <div id="by-ticket"></div>
+  </section>
+
+  <section class="card">
+    <h2>Each round: when it ran and how long it took</h2>
+    <p class="muted">One mark per round that recorded its start and its length. Minutes are ticket to verdict, without
+      pod setup.</p>
+    <div class="legend" id="time-legend"></div>
+    <div id="in-time"></div>
+  </section>
+
+  <section class="card">
+    <h2>The same change, judged more than once</h2>
+    <p class="muted">Each line is one change (by a hash of its diff) and every answer every judge gave on it, across
+      runs and panel seats. Runs with different settings are counted together, so a split here is a lead to look
+      at, not yet a measurement of the judge.</p>
+    <div class="legend" id="answer-legend"></div>
+    <div class="agree" id="agree"></div>
+  </section>
+
+  <section class="card">
+    <h2>One round along its own clock</h2>
+    <p class="muted">The stages of the round, and the tokens the builder's model had written so far, all sessions
+      together. Only rounds whose trace has the builder's steps can be drawn.</p>
+    <div class="filters" style="margin: 8px 0"><label>Round <select id="round"></select></label></div>
+    <div id="one-round"></div>
+    <h3>The model server while it ran</h3>
+    <p class="muted">From the server's own counters, in steps of about 30 seconds: how fast it wrote, and how many
+      requests it was serving and holding in its queue. Drawn for rounds whose session kept the samples.</p>
+    <div id="serving-facts" class="legend"></div>
+    <div id="serving"></div>
+  </section>
+
+  <section class="card">
+    <h2>Every run</h2>
+    <p class="muted">What each ran with beside what came of it. A dash is a record that run never wrote. Judge cost is
+      imputed Claude cost and is never GPU cash.</p>
+    <div class="scroll"><table id="rows"></table></div>
+  </section>
+</main>
+<div id="tip"></div>
+
+<script>
+const DATA = /*DATA*/null;
+const NONE = "no outcome recorded";
+const OUTCOME = {PASS: ["var(--good)", "PASS"], FAIL: ["var(--critical)", "FAIL"], [NONE]: ["var(--none)", NONE]};
+const ANSWER = {pass: "var(--good)", fix: "var(--serious)", incomplete: "var(--warning)"};
+const $ = id => document.getElementById(id);
+const esc = text => String(text).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const shown = value => value === null || value === undefined ? "—" : value;
+
+// ------------------------------------------------------------------------------------------------ tooltip
+const tip = $("tip");
+document.addEventListener("mousemove", event => {
+  const mark = event.target.closest("[data-tip]");
+  if (!mark) { tip.style.display = "none"; return; }
+  tip.innerHTML = mark.dataset.tip;
+  tip.style.display = "block";
+  const wide = tip.offsetWidth, tall = tip.offsetHeight;
+  tip.style.left = Math.min(event.clientX + 14, window.innerWidth - wide - 8) + "px";
+  tip.style.top = Math.max(8, event.clientY - tall - 12) + "px";
+});
+
+// ------------------------------------------------------------------------------------------------ filter
+const tickets = [...new Set(DATA.rows.map(row => row.ticket))].sort();
+$("ticket").innerHTML = `<option value="">All tickets (${tickets.length})</option>` +
+  tickets.map(ticket => `<option>${esc(ticket)}</option>`).join("");
+$("ticket").addEventListener("change", draw);
+const chosen = () => $("ticket").value;
+const kept = list => list.filter(item => !chosen() || item.ticket === chosen());
+
+function legend(id, entries) {
+  $(id).innerHTML = entries.map(([color, label]) => `<span><i style="background:${color}"></i>${esc(label)}</span>`).join("");
+}
+
+// ------------------------------------------------------------------------------------------------ goodput
+const percent = share => share === null || share === undefined ? "—" : Math.round(share * 100) + "%";
+function goodputOf(rows) {            // the same rule as domain/goodput.py, over rows it already marked
+  const counted = rows.filter(row => row.good !== null), good = counted.filter(row => row.good);
+  const hours = counted.reduce((sum, row) => sum + (row.round_s || 0), 0) / 3600;
+  const reasons = {};
+  counted.forEach(row => (row.missed_because || "").split(", ").filter(Boolean).forEach(reason => reasons[reason] = (reasons[reason] || 0) + 1));
+  const minutes = counted.filter(row => row.round_s).map(row => row.round_s / 60).sort((a, b) => a - b);
+  const rank = percentile => minutes.length ? minutes[Math.max(1, Math.ceil(minutes.length * percentile / 100)) - 1].toFixed(1) : null;
+  return {rounds: counted.length, good: good.length, goodput: counted.length ? good.length / counted.length : null,
+          perHour: hours ? counted.length / hours : null, goodPerHour: hours ? good.length / hours : null,
+          reasons, p50: rank(50), p95: rank(95)};
+}
+
+function meters(id, lines, key) {
+  const mine = lines.filter(line => !chosen() || key !== "ticket" || line.ticket === chosen());
+  $(id).innerHTML = mine.map(line => `<div class="strong">${esc(shown(line[key]))}</div>
+    <div class="track" data-tip="<b>${esc(shown(line[key]))}</b><br>${line.good} good of ${line.rounds} rounds"><span style="width:${(line.goodput || 0) * 100}%"></span></div>
+    <div class="muted">${percent(line.goodput)} · ${line.good} of ${line.rounds}</div>`).join("") || `<p class="muted">No round with an outcome.</p>`;
+}
+
+function goodputCard() {
+  const now = goodputOf(kept(DATA.rows));
+  $("objectives").textContent = DATA.goodput.objectives;
+  $("goodput-figure").textContent = percent(now.goodput);
+  $("goodput-count").textContent = `${now.good} good of ${now.rounds} rounds with an outcome` + (now.rounds < 20 ? ". Too few rounds to call this a measurement." : ".");
+  const missed = Object.entries(now.reasons).map(([reason, count]) => `${count} ${reason}`).join(", ") || "none";
+  const failed = {}, compared = kept(DATA.rows).filter(row => row.good !== null && row.same_verdict !== null);
+  kept(DATA.rows).filter(row => row.good !== null && row.result !== "PASS").forEach(row =>
+    (row.fail_reasons || "").split(", ").filter(Boolean).forEach(reason => failed[reason] = (failed[reason] || 0) + 1));
+  const why = Object.entries(failed).sort((a, b) => b[1] - a[1]).map(([reason, count]) => `${count} ${reason}`).join(", ") || "none";
+  const same = compared.filter(row => row.same_verdict).length;
+  const facts = [["Same verdict as the Claude-only factory", compared.length ? `${same} of ${compared.length} rounds (${percent(same / compared.length)})` : "—"],
+                 ["Missed", missed],
+                 ["Did not pass because", why + (Object.keys(failed).length ? " (a round can be in several)" : "")],
+                 ["Throughput", now.perHour === null ? "—" : `${now.perHour.toFixed(2)} rounds per pod-hour`],
+                 ["Good throughput", now.goodPerHour === null ? "—" : `${now.goodPerHour.toFixed(2)} good rounds per pod-hour`],
+                 ["Round time", now.p50 === null ? "—" : `p50 ${now.p50} min · p95 ${now.p95} min`],
+                 ["Per GPU dollar", DATA.goodput.good_rounds_per_gpu_usd === null ? "—" :
+                    `${DATA.goodput.good_rounds_per_gpu_usd} good rounds, from the ${DATA.goodput.priced_rounds} round(s) whose session recorded a price`]];
+  $("goodput-facts").innerHTML = facts.map(([name, value]) => `<dt>${name}</dt><dd>${esc(value)}</dd>`).join("");
+  meters("goodput-ticket", DATA.goodput_by_ticket, "ticket");
+  for (const [id, lines, key] of [["goodput-version", DATA.goodput_by_version, "version"],
+                                  ["goodput-files", DATA.goodput_by_files_band, "ticket_files_band"],
+                                  ["goodput-lines", DATA.goodput_by_lines_band, "ticket_lines_band"]]) {
+    meters(id, chosen() ? [] : lines, key);
+    if (chosen()) $(id).innerHTML = `<p class="muted">Shown for all tickets together.</p>`;
+  }
+  ticketTable();
+}
+
+const TICKET_COLUMNS = [["ticket", "ticket"], ["ticket_files", "files"], ["ticket_dirs", "dirs"], ["ticket_hunks", "hunks"],
+  ["ticket_lines_changed", "lines"], ["ticket_lines_source", "source"], ["ticket_lines_tests", "tests"], ["ticket_entropy", "spread"],
+  ["ticket_critical", "critical"], ["ticket_composite", "composite"], ["ticket_criteria", "criteria"], ["ticket_holdouts", "holdouts"],
+  ["ticket_hist_commits", "past commits"], ["ticket_hist_fixes", "past fixes"], ["ticket_usually_with_missing", "companions left out"],
+  ["factory_minutes", "factory min"], ["factory_usd", "factory $"], ["goodput", "goodput"]];
+function ticketTable() {
+  const lines = kept(DATA.tickets);
+  const head = TICKET_COLUMNS.map(([, title], index) => `<th class="${index ? "num" : ""}">${title}</th>`).join("");
+  const body = lines.map(line => "<tr>" + TICKET_COLUMNS.map(([name], index) => {
+    const value = name === "goodput" ? (line.rounds ? `${percent(line.goodput)} · ${line.good} of ${line.rounds}` : "no outcome yet") : shown(line[name]);
+    return `<td class="${index ? "num" : ""}">${esc(typeof value === "number" ? value.toLocaleString() : value)}</td>`;
+  }).join("") + "</tr>").join("");
+  $("ticket-rows").innerHTML = lines.length ? `<thead><tr>${head}</tr></thead><tbody>${body}</tbody>` : `<tbody><tr><td class="muted">No ticket here has a profile. Run the profile command.</td></tr></tbody>`;
+}
+
+// ------------------------------------------------------------------------------------------------ tiles
+function tiles() {
+  const rows = kept(DATA.rows), rounds = rows.filter(row => row.kind === "round");
+  const decided = rounds.filter(row => row.result), passed = decided.filter(row => row.result === "PASS");
+  const answers = rows.reduce((sum, row) => sum + (row.seat_verdicts ? row.seat_verdicts.split(/[|→]/).length : 0), 0);  // every answer, as counts.verdicts_given
+  const cells = [[rows.length, "runs of every kind"], [rounds.length, "rounds"],
+                 [`${passed.length} of ${decided.length}`, "rounds PASS, of those with an outcome"],
+                 [rows.filter(row => row.kind === "control").length, "controls (a saved change examined)"],
+                 [answers, "verdicts given"]];
+  $("tiles").innerHTML = cells.map(([figure, label]) => `<div class="tile"><b>${figure}</b><span class="muted">${label}</span></div>`).join("");
+}
+
+// ------------------------------------------------------------------------------------------------ by ticket
+function byTicket() {
+  const lines = kept(DATA.outcomes_by_ticket);
+  if (!lines.length) { $("by-ticket").innerHTML = `<p class="muted">No rounds.</p>`; return; }
+  const most = Math.max(...lines.map(line => line.PASS + line.FAIL + line[NONE]));
+  const left = 96, right = 40, width = 960, row = 26, unit = (width - left - right) / most;
+  let svg = `<svg viewBox="0 0 ${width} ${lines.length * row + 6}" role="img" aria-label="Rounds by ticket and outcome">`;
+  lines.forEach((line, index) => {
+    const y = index * row + 5;
+    let x = left;
+    svg += `<text class="strong" x="${left - 8}" y="${y + 13}" text-anchor="end">${esc(line.ticket)}</text>`;
+    for (const key of ["PASS", "FAIL", NONE]) {
+      const count = line[key];
+      if (!count) continue;
+      const wide = count * unit - 2;
+      svg += `<rect x="${x}" y="${y}" width="${Math.max(wide, 3)}" height="16" rx="3" fill="${OUTCOME[key][0]}"
+               data-tip="<b>${esc(line.ticket)}</b><br>${count} ${esc(key)}"></rect>`;
+      if (wide > 18) svg += `<text x="${x + wide / 2}" y="${y + 12}" text-anchor="middle" style="fill:#fff;font-weight:600;pointer-events:none">${count}</text>`;
+      x += count * unit;
+    }
+    svg += `<text x="${x + 6}" y="${y + 13}">${line.PASS + line.FAIL + line[NONE]}</text>`;
+  });
+  $("by-ticket").innerHTML = svg + "</svg>";
+}
+
+// ------------------------------------------------------------------------------------------------ in time
+function mark(result, x, y) {
+  const color = OUTCOME[result][0];
+  if (result === "PASS") return `<circle cx="${x}" cy="${y}" r="6" fill="${color}" stroke="var(--surface)" stroke-width="2"/>`;
+  if (result === "FAIL") return `<rect x="${x - 5.5}" y="${y - 5.5}" width="11" height="11" transform="rotate(45 ${x} ${y})" fill="${color}" stroke="var(--surface)" stroke-width="2"/>`;
+  return `<circle cx="${x}" cy="${y}" r="5" fill="var(--surface)" stroke="${color}" stroke-width="2"/>`;
+}
+
+function inTime() {
+  const points = kept(DATA.rounds_in_time);
+  if (!points.length) { $("in-time").innerHTML = `<p class="muted">No round here recorded its start and length.</p>`; return; }
+  const width = 960, height = 300, left = 48, right = 20, top = 12, bottom = 34;
+  const times = points.map(point => Date.parse(point.started_utc));
+  let first = Math.min(...times), last = Math.max(...times);
+  if (first === last) { first -= 43200000; last += 43200000; }
+  const pad = (last - first) * 0.04;
+  first -= pad; last += pad;
+  const tallest = Math.ceil(Math.max(...points.map(point => point.minutes)) / 10) * 10 || 10;
+  const x = time => left + (time - first) / (last - first) * (width - left - right);
+  const y = minutes => top + (1 - minutes / tallest) * (height - top - bottom);
+  let svg = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Rounds over time by length and outcome">`;
+  for (let step = 0; step <= 4; step++) {
+    const minutes = tallest * step / 4;
+    svg += `<line x1="${left}" x2="${width - right}" y1="${y(minutes)}" y2="${y(minutes)}" stroke="var(--grid)"/>
+            <text x="${left - 8}" y="${y(minutes) + 4}" text-anchor="end">${Math.round(minutes)}</text>`;
+  }
+  svg += `<text x="${left + 4}" y="${top + 4}">minutes</text>`;
+  for (let step = 0; step <= 4; step++) {
+    const time = first + (last - first) * step / 4;
+    const day = new Date(time).toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "America/New_York"});
+    svg += `<text x="${x(time)}" y="${height - 10}" text-anchor="middle">${day}</text>`;
+  }
+  points.forEach((point, index) => {
+    const tipText = `<b>${esc(point.ticket)} ${esc(point.run)}</b><br>${esc(point.result)} · ${point.minutes} min<br>` +
+      `verdicts: ${esc(shown(point.verdicts))}<br>version: ${esc(shown(point.version))}`;
+    svg += `<g data-tip="${esc(tipText)}">${mark(point.result, x(times[index]), y(point.minutes))}
+            <circle cx="${x(times[index])}" cy="${y(point.minutes)}" r="12" fill="transparent"/></g>`;
+  });
+  $("in-time").innerHTML = svg + "</svg>";
+}
+
+// ------------------------------------------------------------------------------------------------ agreement
+function agreement() {
+  const entries = kept(DATA.same_change_judged);
+  if (!entries.length) { $("agree").innerHTML = `<p class="muted">No change here was judged twice.</p>`; return; }
+  let html = "";
+  for (const entry of entries) {
+    for (const [judge, answers] of Object.entries(entry.by_judge)) {
+      const total = Object.values(answers).reduce((a, b) => a + b, 0);
+      const parts = Object.entries(answers).sort();
+      const words = parts.map(([answer, count]) => `${count} ${answer}`).join(", ");
+      const runs = `runs: ${entry.runs.join(", ")}`;
+      html += `<div><span class="strong">${esc(entry.ticket)}</span> <span class="muted">${esc(entry.change)}</span></div>
+        <div class="bar" data-tip="${esc(`<b>${esc(entry.ticket)} · ${esc(entry.change)}</b><br>judge: ${esc(judge)}<br>${esc(words)}<br>${esc(runs)}`)}">
+          ${parts.map(([answer, count]) => `<span style="flex:${count};background:${ANSWER[answer] || "var(--none)"}"></span>`).join("")}
+        </div>
+        <div class="${entry.all_agree ? "muted" : "split"}">${esc(judge)}: ${esc(words)} of ${total}${entry.all_agree ? "" : " · split"}</div>`;
+    }
+  }
+  $("agree").innerHTML = html;
+}
+
+// ------------------------------------------------------------------------------------------------ one round
+const drawable = Object.keys(DATA.round_in_time);
+function roundPicker() {
+  const mine = drawable.filter(folder => !chosen() || folder.includes(`/${chosen()}/`));
+  $("round").innerHTML = mine.map(folder => `<option value="${esc(folder)}">${esc(folder.split("/").slice(-2).join(" "))}</option>`).reverse().join("");
+  oneRound();
+}
+$("round").addEventListener("change", oneRound);
+
+function oneRound() {
+  const round = DATA.round_in_time[$("round").value];
+  if (!round) { $("one-round").innerHTML = `<p class="muted">No round here has the builder's steps in its trace.</p>`; return; }
+  const width = 960, left = 56, right = 20, lanes = Math.max(...round.stages.map(stage => stage.lane)) + 1;
+  const strip = lanes * 22 + 8, plot = 220, height = strip + plot + 34;
+  const end = Math.max(round.seconds, ...round.steps.map(step => step.at));
+  const most = round.steps[round.steps.length - 1].tokens;
+  const tallest = Math.ceil(most / 50000) * 50000;
+  const x = seconds => left + seconds / end * (width - left - right);
+  const y = tokens => strip + 10 + (1 - tokens / tallest) * (plot - 10);
+  let svg = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="One round along its clock">`;
+  round.stages.forEach(stage => {
+    const wide = Math.max(x(stage.to) - x(stage.from) - 2, 2), top = stage.lane * 22;
+    const minutes = ((stage.to - stage.from) / 60).toFixed(1);
+    svg += `<rect x="${x(stage.from)}" y="${top}" width="${wide}" height="18" rx="3" fill="${stage.lane ? "var(--band-2)" : "var(--band)"}"
+             data-tip="<b>${esc(stage.name)}</b><br>${minutes} min, from minute ${(stage.from / 60).toFixed(1)}"></rect>`;
+    if (wide > stage.name.length * 6.6 + 8) svg += `<text class="strong" x="${x(stage.from) + 6}" y="${top + 13}" style="pointer-events:none">${esc(stage.name)}</text>`;
+  });
+  for (let step = 0; step <= 4; step++) {
+    const tokens = tallest * step / 4;
+    svg += `<line x1="${left}" x2="${width - right}" y1="${y(tokens)}" y2="${y(tokens)}" stroke="var(--grid)"/>
+            <text x="${left - 8}" y="${y(tokens) + 4}" text-anchor="end">${Math.round(tokens / 1000)}k</text>`;
+  }
+  for (let minute = 0; minute * 60 <= end; minute += Math.max(5, Math.ceil(end / 60 / 8 / 5) * 5)) {
+    svg += `<text x="${x(minute * 60)}" y="${height - 10}" text-anchor="middle">${minute} min</text>`;
+  }
+  const path = [[0, 0], ...round.steps.map(step => [step.at, step.tokens])];
+  svg += `<path d="${path.map(([at, tokens], index) => `${index ? "L" : "M"}${x(at).toFixed(1)} ${y(tokens).toFixed(1)}`).join(" ")}"
+           fill="none" stroke="var(--series)" stroke-width="2" stroke-linejoin="round"/>`;
+  svg += `<text class="strong" x="${Math.min(x(path[path.length - 1][0]) + 6, width - right - 90)}" y="${y(most) - 6}">${most.toLocaleString()} tokens written</text>`;
+  svg += `<line id="hair" y1="${strip}" y2="${strip + plot}" stroke="var(--muted)" stroke-dasharray="3 3" style="display:none"/>
+          <circle id="dot" r="4.5" fill="var(--series)" stroke="var(--surface)" stroke-width="2" style="display:none"/>
+          <rect id="hit" x="${left}" y="${strip}" width="${width - left - right}" height="${plot}" fill="transparent"/>`;
+  $("one-round").innerHTML = svg + "</svg>";
+
+  const box = $("one-round").querySelector("svg"), hit = $("hit"), hair = $("hair"), dot = $("dot");
+  hit.addEventListener("mousemove", event => {
+    const area = box.getBoundingClientRect();
+    const seconds = Math.max(0, ((event.clientX - area.left) / area.width * width - left) / (width - left - right) * end);
+    const before = path.filter(([at]) => at <= seconds).pop() || path[0];
+    const stage = round.stages.filter(s => s.from <= seconds && seconds <= s.to).sort((a, b) => b.lane - a.lane)[0];
+    hair.setAttribute("x1", x(seconds)); hair.setAttribute("x2", x(seconds)); hair.style.display = "";
+    dot.setAttribute("cx", x(before[0])); dot.setAttribute("cy", y(before[1])); dot.style.display = "";
+    hit.dataset.tip = `<b>minute ${(seconds / 60).toFixed(1)}</b><br>${before[1].toLocaleString()} tokens written<br>stage: ${stage ? esc(stage.name) : "between stages"}`;
+  });
+  hit.addEventListener("mouseleave", () => { hair.style.display = "none"; dot.style.display = "none"; });
+  servingOf(round, end);
+}
+
+// ------------------------------------------------------------------------------------------------ the server
+function lineChart(points, series, unit, end, label) {
+  const width = 960, height = 150, left = 56, right = 20, top = 16, bottom = 8;
+  const most = Math.max(1, ...points.flatMap(point => series.map(([key]) => point[key] || 0)));
+  const tallest = most <= 10 ? Math.ceil(most) : Math.ceil(most / 50) * 50;
+  const x = seconds => left + seconds / end * (width - left - right);
+  const y = value => top + (1 - value / tallest) * (height - top - bottom);
+  let svg = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(label)}">`;
+  for (let step = 0; step <= 2; step++) {
+    const value = tallest * step / 2;
+    svg += `<line x1="${left}" x2="${width - right}" y1="${y(value)}" y2="${y(value)}" stroke="var(--grid)"/>
+            <text x="${left - 8}" y="${y(value) + 4}" text-anchor="end">${Math.round(value)}</text>`;
+  }
+  svg += `<text x="${left + 4}" y="${top - 4}">${esc(unit)}</text>`;
+  series.forEach(([key, color, stepped]) => {
+    let path = "", last = null;
+    points.forEach(point => {
+      if (point[key] === null || point[key] === undefined) return;
+      const px = x(point.at).toFixed(1), py = y(point[key]).toFixed(1);
+      path += last === null ? `M${px} ${py}` : (stepped ? `H${px}V${py}` : `L${px} ${py}`);
+      last = py;
+    });
+    svg += `<path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>`;
+  });
+  points.forEach(point => {
+    const words = series.map(([key, , , name]) => `${name}: ${shown(point[key])}`).join("<br>");
+    svg += `<rect x="${x(point.at) - 5}" y="${top}" width="10" height="${height - top - bottom}" fill="transparent"
+             data-tip="<b>minute ${(point.at / 60).toFixed(1)}</b><br>${words}"></rect>`;
+  });
+  return svg + "</svg>";
+}
+
+function servingOf(round, end) {
+  const steps = round.serving || [];
+  if (!steps.length) {
+    $("serving-facts").innerHTML = "";
+    $("serving").innerHTML = `<p class="muted">This round's session kept no samples of the server.</p>`;
+    return;
+  }
+  const row = DATA.rows.find(row => row.folder === $("round").value) || {};
+  const facts = [["tokens a second", row.server_tokens_per_s], ["gap between tokens, ms", row.itl_ms], ["time to first token, s", row.ttft_s],
+                 ["whole request, s", row.e2e_request_s], ["requests a minute", row.requests_per_min],
+                 ["cache hits", percent(row.cache_hit_share)], ["most at once", row.peak_running],
+                 ["time with a queue", percent(row.waiting_share)]];
+  const brief = value => typeof value === "number" ? +value.toFixed(2) : shown(value);
+  $("serving-facts").innerHTML = facts.map(([name, value]) => `<span><b class="strong" style="color:var(--text)">${esc(brief(value))}</b> ${name}</span>`).join("");
+  $("serving").innerHTML =
+    lineChart(steps, [["tokens_per_s", "var(--series)", false, "tokens a second"]], "tokens written a second", end, "Server throughput") +
+    `<div class="legend"><span><i style="background:var(--series)"></i>requests being served</span><span><i style="background:var(--serious)"></i>requests waiting in the queue</span></div>` +
+    lineChart(steps, [["running", "var(--series)", true, "being served"], ["waiting", "var(--serious)", true, "waiting"]], "requests", end, "Requests running and waiting");
+}
+
+// ------------------------------------------------------------------------------------------------ table
+const COLUMNS = [["ticket"], ["run"], ["kind"], ["version"], ["planner"], ["judge"], ["judges", 1], ["verdicts"], ["result"],
+                 ["good"], ["fail_reasons"], ["same_verdict"], ["round_s", 1], ["builder_tokens_out", 1], ["server_tokens_per_s", 1], ["itl_ms", 1], ["judge_usd", 1],
+                 ["gpu_usd", 1]];
+function table() {
+  const rows = kept(DATA.rows).slice().reverse();
+  const head = COLUMNS.map(([name, numeric]) => `<th class="${numeric ? "num" : ""}">${name.replace(/_/g, " ")}</th>`).join("");
+  const body = rows.map(row => "<tr>" + COLUMNS.map(([name, numeric]) => {
+    const value = row[name];
+    const text = name === "good" ? (value === null ? "—" : value ? "good" : "missed")
+               : name === "same_verdict" ? (value === null ? "—" : value ? "same" : "differs")
+               : typeof value === "number" ? value.toLocaleString() : shown(value);
+    return `<td class="${numeric ? "num" : ""}">${esc(text)}</td>`;
+  }).join("") + "</tr>").join("");
+  $("rows").innerHTML = `<thead><tr>${head}</tr></thead><tbody>${body}</tbody>`;
+}
+
+function draw() { goodputCard(); tiles(); byTicket(); inTime(); agreement(); roundPicker(); table(); }
+$("made").textContent = `Made ${DATA.made_utc} UTC from ${DATA.rows.length} run folders on this machine.`;
+legend("outcome-legend", Object.values(OUTCOME));
+legend("time-legend", [[OUTCOME.PASS[0], "PASS (circle)"], [OUTCOME.FAIL[0], "FAIL (diamond)"], [OUTCOME[NONE][0], "no outcome recorded (hollow)"]]);
+legend("answer-legend", Object.entries(ANSWER).map(([answer, color]) => [color, answer]));
+draw();
+</script>
+</body>
+</html>

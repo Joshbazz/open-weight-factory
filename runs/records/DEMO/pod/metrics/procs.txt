@@ -1,0 +1,224 @@
+== 1797378853
+  12027      51  0.0  2052 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-a
+  12064      51  0.0  2060 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12104      51  0.0  2060 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-c
+  12113      51  0.0   696 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-a
+  12115      51  0.0   868 sleep 1200
+  12149      51  0.0   704 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12151      51  0.0   868 sleep 1200
+  12164      51  0.0  1104 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-a
+  12168      51  0.0   872 timeout 2700 dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  12169      51  0.0   880 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-a
+  12170      51  0.0  6028 python3 -u -c  import sys, time for line in sys.stdin:     sys.stdout.write(("{\"ts\":%.2f," % time.time() + line[1:]) if line.startswith("{") else line); sys.stdout.flush()
+  12172      51  4.9 174972 node /home/builder/dsh/node_modules/.bin/dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  12183      51  0.0   704 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-c
+  12185      51  0.0   864 sleep 1200
+  12195      51  0.0  1108 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12200      51  0.0   872 timeout 2700 dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  12201      51  0.0   888 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12202      51  0.0  5960 python3 -u -c  import sys, time for line in sys.stdin:     sys.stdout.write(("{\"ts\":%.2f," % time.time() + line[1:]) if line.startswith("{") else line); sys.stdout.flush()
+  12203      51  4.3 167420 node /home/builder/dsh/node_modules/.bin/dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  12213      51  0.0  1108 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-c
+  12217      51  0.0   868 timeout 2700 dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  12218      51  0.0   888 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-c
+  12219      51  0.0  5956 python3 -u -c  import sys, time for line in sys.stdin:     sys.stdout.write(("{\"ts\":%.2f," % time.time() + line[1:]) if line.startswith("{") else line); sys.stdout.flush()
+  12220      51  4.9 178452 node /home/builder/dsh/node_modules/.bin/dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  12890       0  0.0   864 sleep 5
+  12893       0  0.0   860 sleep 5
+  12905       0  0.0   860 sleep 5
+== 1797378914
+  12027     112  0.0  2052 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-a
+  12064     112  0.0  2060 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12104     112  0.0  2060 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-c
+  12113     112  0.0   696 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-a
+  12115     112  0.0   868 sleep 1200
+  12149     112  0.0   704 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12151     112  0.0   868 sleep 1200
+  12164     112  0.0  1104 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-a
+  12168     112  0.0   872 timeout 2700 dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  12169     112  0.0   880 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-a
+  12170     112  0.0  6028 python3 -u -c  import sys, time for line in sys.stdin:     sys.stdout.write(("{\"ts\":%.2f," % time.time() + line[1:]) if line.startswith("{") else line); sys.stdout.flush()
+  12172     112  2.8 178172 node /home/builder/dsh/node_modules/.bin/dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  12183     112  0.0   704 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-c
+  12185     112  0.0   864 sleep 1200
+  12195     112  0.0  1108 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12200     112  0.0   872 timeout 2700 dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  12201     112  0.0   888 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12202     112  0.0  5960 python3 -u -c  import sys, time for line in sys.stdin:     sys.stdout.write(("{\"ts\":%.2f," % time.time() + line[1:]) if line.startswith("{") else line); sys.stdout.flush()
+  12203     112  2.5 171124 node /home/builder/dsh/node_modules/.bin/dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  12213     112  0.0  1108 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-c
+  12217     112  0.0   868 timeout 2700 dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  12218     112  0.0   888 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-c
+  12219     112  0.0  6024 python3 -u -c  import sys, time for line in sys.stdin:     sys.stdout.write(("{\"ts\":%.2f," % time.time() + line[1:]) if line.startswith("{") else line); sys.stdout.flush()
+  12220     112  2.9 190660 node /home/builder/dsh/node_modules/.bin/dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  13696       1  0.0   864 sleep 5
+  13697       1  0.0   864 sleep 5
+  13700       1  0.0   864 sleep 5
+== 1797378975
+  12027     173  0.0  2052 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-a
+  12064     173  0.0  2060 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12113     173  0.0   696 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-a
+  12115     173  0.0   868 sleep 1200
+  12149     173  0.0   704 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12151     173  0.0   868 sleep 1200
+  12164     173  0.0  1104 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-a
+  12168     173  0.0   872 timeout 2700 dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  12169     173  0.0   880 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-a
+  12170     173  0.0  6048 python3 -u -c  import sys, time for line in sys.stdin:     sys.stdout.write(("{\"ts\":%.2f," % time.time() + line[1:]) if line.startswith("{") else line); sys.stdout.flush()
+  12172     173  2.2 188016 node /home/builder/dsh/node_modules/.bin/dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  12185     173  0.0   864 sleep 1200
+  12195     173  0.0  1108 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12200     173  0.0   872 timeout 2700 dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  12201     173  0.0   888 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12202     173  0.0  5960 python3 -u -c  import sys, time for line in sys.stdin:     sys.stdout.write(("{\"ts\":%.2f," % time.time() + line[1:]) if line.startswith("{") else line); sys.stdout.flush()
+  12203     173  1.9 174232 node /home/builder/dsh/node_modules/.bin/dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  14461       1  0.0   864 sleep 5
+  14462       1  0.0   864 sleep 5
+== 1797379036
+  12027     234  0.0  2052 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-a
+  12064     234  0.0  2060 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12113     234  0.0   696 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-a
+  12115     234  0.0   868 sleep 1200
+  12149     234  0.0   704 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12151     234  0.0   868 sleep 1200
+  12164     234  0.0  1104 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-a
+  12168     234  0.0   872 timeout 2700 dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  12169     234  0.0   880 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-a
+  12170     234  0.0  6068 python3 -u -c  import sys, time for line in sys.stdin:     sys.stdout.write(("{\"ts\":%.2f," % time.time() + line[1:]) if line.startswith("{") else line); sys.stdout.flush()
+  12172     234  1.9 198068 node /home/builder/dsh/node_modules/.bin/dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  12185     234  0.0   864 sleep 1200
+  12195     234  0.0  1108 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12200     234  0.0   872 timeout 2700 dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  12201     234  0.0   888 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12202     234  0.0  6028 python3 -u -c  import sys, time for line in sys.stdin:     sys.stdout.write(("{\"ts\":%.2f," % time.time() + line[1:]) if line.startswith("{") else line); sys.stdout.flush()
+  12203     234  1.7 187368 node /home/builder/dsh/node_modules/.bin/dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  15132       2  0.0   868 sleep 5
+  15133       2  0.0   864 sleep 5
+== 1797379096
+  12064     295  0.0  2060 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12115     295  0.0   868 sleep 1200
+  12149     295  0.0   704 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12151     295  0.0   868 sleep 1200
+  12185     295  0.0   864 sleep 1200
+  12195     294  0.0  1108 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12200     294  0.0   872 timeout 2700 dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  12201     294  0.0   888 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12202     294  0.0  6028 python3 -u -c  import sys, time for line in sys.stdin:     sys.stdout.write(("{\"ts\":%.2f," % time.time() + line[1:]) if line.startswith("{") else line); sys.stdout.flush()
+  12203     294  1.5 189900 node /home/builder/dsh/node_modules/.bin/dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  15712       2  0.0   864 sleep 5
+== 1797379157
+  12064     356  0.0  2060 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12115     355  0.0   868 sleep 1200
+  12149     355  0.0   704 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12151     355  0.0   868 sleep 1200
+  12185     355  0.0   864 sleep 1200
+  12195     355  0.0  1108 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12200     355  0.0   872 timeout 2700 dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  12201     355  0.0   888 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12202     355  0.0  6032 python3 -u -c  import sys, time for line in sys.stdin:     sys.stdout.write(("{\"ts\":%.2f," % time.time() + line[1:]) if line.startswith("{") else line); sys.stdout.flush()
+  12203     355  1.4 198584 node /home/builder/dsh/node_modules/.bin/dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  16249       3  0.0   864 sleep 5
+== 1797379218
+  12064     417  0.0  2060 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12115     416  0.0   868 sleep 1200
+  12149     416  0.0   704 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12151     416  0.0   868 sleep 1200
+  12185     416  0.0   864 sleep 1200
+  12195     416  0.0  1108 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12200     416  0.0   872 timeout 2700 dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  12201     416  0.0   888 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-b
+  12202     416  0.0  6060 python3 -u -c  import sys, time for line in sys.stdin:     sys.stdout.write(("{\"ts\":%.2f," % time.time() + line[1:]) if line.startswith("{") else line); sys.stdout.flush()
+  12203     416  1.3 214172 node /home/builder/dsh/node_modules/.bin/dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  16760       3  0.0   864 sleep 5
+== 1797379279
+  12115     477  0.0   868 sleep 1200
+  12151     477  0.0   868 sleep 1200
+  12185     477  0.0   864 sleep 1200
+  17287       3  0.0   868 sleep 5
+== 1797379340
+  12115     538  0.0   868 sleep 1200
+  12151     538  0.0   868 sleep 1200
+  12185     538  0.0   864 sleep 1200
+  17760      37  0.0  2052 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-subverify-a
+  17808      36  0.0  2056 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-subverify-b
+  17869      36  0.0  2060 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-subverify-c
+  17885      36  0.0  1080 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-subverify-a
+  17889      36  0.0   868 timeout 300 dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  17890      36  0.0   880 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-subverify-a
+  17891      36  0.0  6028 python3 -u -c  import sys, time for line in sys.stdin:     sys.stdout.write(("{\"ts\":%.2f," % time.time() + line[1:]) if line.startswith("{") else line); sys.stdout.flush()
+  17894      36  6.8 182728 node /home/builder/dsh/node_modules/.bin/dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  17929      36  0.0  1080 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-subverify-b
+  17934      36  0.0   864 timeout 300 dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  17935      36  0.0   884 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-subverify-b
+  17936      36  0.0  5992 python3 -u -c  import sys, time for line in sys.stdin:     sys.stdout.write(("{\"ts\":%.2f," % time.time() + line[1:]) if line.startswith("{") else line); sys.stdout.flush()
+  17940      36  6.8 178748 node /home/builder/dsh/node_modules/.bin/dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  17960      36  0.0  1084 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-subverify-c
+  17964      36  0.0   868 timeout 300 dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  17965      36  0.0   888 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-subverify-c
+  17966      36  0.0  5984 python3 -u -c  import sys, time for line in sys.stdin:     sys.stdout.write(("{\"ts\":%.2f," % time.time() + line[1:]) if line.startswith("{") else line); sys.stdout.flush()
+  17967      36  7.5 175332 node /home/builder/dsh/node_modules/.bin/dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  18390       1  0.0   864 sleep 5
+  18400       1  0.0   868 sleep 5
+  18410       1  0.0   864 sleep 5
+== 1797379401
+  12115     599  0.0   868 sleep 1200
+  12151     599  0.0   868 sleep 1200
+  12185     599  0.0   864 sleep 1200
+  17760      98  0.0  2052 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-subverify-a
+  17808      97  0.0  2056 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-subverify-b
+  17885      97  0.0  1080 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-subverify-a
+  17889      97  0.0   868 timeout 300 dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  17890      97  0.0   880 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-subverify-a
+  17891      97  0.0  6028 python3 -u -c  import sys, time for line in sys.stdin:     sys.stdout.write(("{\"ts\":%.2f," % time.time() + line[1:]) if line.startswith("{") else line); sys.stdout.flush()
+  17894      97  3.0 183320 node /home/builder/dsh/node_modules/.bin/dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  17929      97  0.0  1080 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-subverify-b
+  17934      97  0.0   864 timeout 300 dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  17935      97  0.0   884 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-subverify-b
+  17936      97  0.0  6032 python3 -u -c  import sys, time for line in sys.stdin:     sys.stdout.write(("{\"ts\":%.2f," % time.time() + line[1:]) if line.startswith("{") else line); sys.stdout.flush()
+  17940      97  3.1 182800 node /home/builder/dsh/node_modules/.bin/dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  19181       2  0.0   868 sleep 5
+  19182       2  0.0   868 sleep 5
+== 1797379462
+  12115     660  0.0   868 sleep 1200
+  12151     660  0.0   868 sleep 1200
+  12185     660  0.0   864 sleep 1200
+  19817       2  0.0   868 sleep 5
+== 1797379523
+  12115     721  0.0   868 sleep 1200
+  12151     721  0.0   868 sleep 1200
+  12185     721  0.0   864 sleep 1200
+== 1797379584
+  12115     782  0.0   868 sleep 1200
+  12151     782  0.0   868 sleep 1200
+  12185     782  0.0   864 sleep 1200
+== 1797379644
+  12115     843  0.0   868 sleep 1200
+  12151     843  0.0   868 sleep 1200
+  12185     843  0.0   864 sleep 1200
+  20705      53  0.0  2052 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-retry
+  20732      52  0.0   696 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-retry
+  20734      52  0.0   864 sleep 720
+  20746      52  0.0  1104 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-retry
+  20750      52  0.0   872 timeout 1500 dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  20751      52  0.0   880 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-retry
+  20752      52  0.0  5984 python3 -u -c  import sys, time for line in sys.stdin:     sys.stdout.write(("{\"ts\":%.2f," % time.time() + line[1:]) if line.startswith("{") else line); sys.stdout.flush()
+  20753      52  5.1 179512 node /home/builder/dsh/node_modules/.bin/dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  21180       2  0.0   864 sleep 5
+== 1797379705
+  12115     904  0.0   868 sleep 1200
+  12151     904  0.0   868 sleep 1200
+  12185     903  0.0   864 sleep 1200
+  20705     113  0.0  2052 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-retry
+  20732     113  0.0   696 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-retry
+  20734     113  0.0   864 sleep 720
+  20746     113  0.0  1104 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-retry
+  20750     113  0.0   872 timeout 1500 dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  20751     113  0.0   880 bash /home/builder/tools/agent-dsh.sh /home/builder/runs/demo-001-d1-retry
+  20752     113  0.0  6032 python3 -u -c  import sys, time for line in sys.stdin:     sys.stdout.write(("{\"ts\":%.2f," % time.time() + line[1:]) if line.startswith("{") else line); sys.stdout.flush()
+  20753     113  2.9 186564 node /home/builder/dsh/node_modules/.bin/dsh headless --json --permission-mode workspace-write --approval-policy never --add-dir /home/builder/deps --add-dir /tmp -
+  21700       2  0.0   860 sleep 5
+== 1797379766
+  12115     964  0.0   868 sleep 1200
+  12151     964  0.0   868 sleep 1200
+  12185     964  0.0   864 sleep 1200
+  20734     174  0.0   864 sleep 720

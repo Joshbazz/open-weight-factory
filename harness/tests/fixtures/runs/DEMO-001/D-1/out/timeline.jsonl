@@ -1,0 +1,50 @@
+{"t": 1797378797.56, "stage": "cli.round", "phase": "start"}
+{"t": 1797378797.56, "stage": "checker.preflight", "phase": "start"}
+{"t": 1797378797.56, "stage": "checker.preflight", "phase": "end", "ticket": "DEMO-001", "base": "998747b135d3"}
+{"t": 1797378797.82, "stage": "round", "phase": "start"}
+{"t": 1797378797.82, "stage": "stage.build", "phase": "start"}
+{"t": 1797378797.93, "stage": "builder.run", "phase": "start"}
+{"t": 1797379296.18, "stage": "builder.run", "phase": "end", "sessions": 3, "roles": "build"}
+{"t": 1797379296.18, "stage": "workspace.join", "phase": "start"}
+{"t": 1797379296.29, "stage": "workspace.join", "phase": "end", "ticket": "DEMO-001", "base": "998747b135d3"}
+{"t": 1797379296.29, "stage": "stage.build", "phase": "end", "ticket": "DEMO-001", "round": "demo-001-d1", "parts": 3, "started_twice": 0, "conflicts": 0, "same_file": 0, "revision": 1, "files": 6, "diff_chars": 34264}
+{"t": 1797379296.32, "stage": "stage.make_green", "phase": "start"}
+{"t": 1797379296.32, "stage": "stage.check_only", "phase": "start"}
+{"t": 1797379296.32, "stage": "workspace.tidy", "phase": "start"}
+{"t": 1797379296.4, "stage": "workspace.tidy", "phase": "end", "ticket": "DEMO-001", "base": "998747b135d3", "revision": 1, "files": 6, "diff_chars": 34264}
+{"t": 1797379296.4, "stage": "checker.suite", "phase": "start"}
+{"t": 1797379299.47, "stage": "checker.suite", "phase": "end", "ticket": "DEMO-001", "base": "998747b135d3", "revision": 1, "files": 6, "diff_chars": 34264, "out.tests_run": 78, "out.new_failures": 0, "out.crashed": false, "out.seconds": 2.2}
+{"t": 1797379299.47, "stage": "checker.own_check", "phase": "start"}
+{"t": 1797379299.47, "stage": "checker.own_check", "phase": "end", "ticket": "DEMO-001", "base": "998747b135d3", "revision": 1, "files": 6, "diff_chars": 34264}
+{"t": 1797379299.47, "stage": "stage.check_only", "phase": "end", "ticket": "DEMO-001", "round": "demo-001-d1", "in.revision": 1, "in.files": 6, "in.diff_chars": 34264, "green": true, "repaired": false, "new_failures_before": 0, "misfits": 4, "stray_files_removed": 0}
+{"t": 1797379299.47, "stage": "stage.make_green", "phase": "end", "ticket": "DEMO-001", "round": "demo-001-d1", "in.revision": 1, "in.files": 6, "in.diff_chars": 34264, "green": true, "repaired": false, "new_failures_before": 0, "misfits": 4, "stray_files_removed": 0}
+{"t": 1797379299.47, "stage": "stage.review", "phase": "start"}
+{"t": 1797379299.47, "stage": "builder.run", "phase": "start"}
+{"t": 1797379496.44, "stage": "builder.run", "phase": "end", "sessions": 3, "roles": "review"}
+{"t": 1797379496.44, "stage": "stage.review", "phase": "end", "ticket": "DEMO-001", "round": "demo-001-d1", "in.revision": 1, "in.files": 6, "in.diff_chars": 34264, "kept": 0, "dropped": 0, "duplicates": 0, "reviewers": 3}
+{"t": 1797379496.44, "stage": "stage.fix", "phase": "start"}
+{"t": 1797379496.44, "stage": "stage.fix", "phase": "end", "ticket": "DEMO-001", "round": "demo-001-d1", "in.revision": 1, "in.files": 6, "in.diff_chars": 34264, "sent": 0, "changed": false, "reverted": false, "fixed": 0, "not_reproduced": 0}
+{"t": 1797379496.44, "stage": "stage.judge", "phase": "start"}
+{"t": 1797379496.44, "stage": "judge.judge", "phase": "start"}
+{"t": 1797379590.26, "stage": "judge.judge", "phase": "end", "ticket": "DEMO-001", "base": "998747b135d3", "revision": 1, "files": 6, "diff_chars": 34264, "check_green": true, "out.verdict": "fix", "out.findings": 1, "out.suite_ok": true, "out.gates_ok": true, "out.holdouts_passed": 12, "out.holdouts_total": 12, "out.usd": 0.6829, "out.carried_over": false}
+{"t": 1797379590.26, "stage": "stage.judge", "phase": "end", "ticket": "DEMO-001", "round": "demo-001-d1", "in.revision": 1, "in.files": 6, "in.diff_chars": 34264, "in.green": true, "in.tests_run": 78, "in.new_failures": 0, "in.ci_failures": 0, "in.crashed": false, "in.repaired": false, "in.kept": 0, "in.dropped": 0, "in.duplicates": 0, "in.reviewers": 3, "verdict": "fix", "findings": 1, "suite_ok": true, "gates_ok": true, "holdouts_passed": 12, "holdouts_total": 12, "usd": 0.6829, "carried_over": false}
+{"t": 1797379590.26, "stage": "stage.retry", "phase": "start"}
+{"t": 1797379590.27, "stage": "builder.run", "phase": "start"}
+{"t": 1797379747.45, "stage": "builder.run", "phase": "end", "sessions": 1, "roles": "retry"}
+{"t": 1797379747.45, "stage": "workspace.replace", "phase": "start"}
+{"t": 1797379747.56, "stage": "workspace.replace", "phase": "end", "ticket": "DEMO-001", "base": "998747b135d3", "out.revision": 2, "out.files": 6, "out.diff_chars": 33467}
+{"t": 1797379747.56, "stage": "stage.check_only", "phase": "start"}
+{"t": 1797379747.56, "stage": "workspace.tidy", "phase": "start"}
+{"t": 1797379747.63, "stage": "workspace.tidy", "phase": "end", "ticket": "DEMO-001", "base": "998747b135d3", "revision": 2, "files": 6, "diff_chars": 33467}
+{"t": 1797379747.63, "stage": "checker.suite", "phase": "start"}
+{"t": 1797379750.86, "stage": "checker.suite", "phase": "end", "ticket": "DEMO-001", "base": "998747b135d3", "revision": 2, "files": 6, "diff_chars": 33467, "out.tests_run": 79, "out.new_failures": 0, "out.crashed": false, "out.seconds": 2.3}
+{"t": 1797379750.86, "stage": "checker.own_check", "phase": "start"}
+{"t": 1797379750.86, "stage": "checker.own_check", "phase": "end", "ticket": "DEMO-001", "base": "998747b135d3", "revision": 2, "files": 6, "diff_chars": 33467}
+{"t": 1797379750.86, "stage": "stage.check_only", "phase": "end", "ticket": "DEMO-001", "round": "demo-001-d1", "in.revision": 2, "in.files": 6, "in.diff_chars": 33467, "green": true, "repaired": false, "new_failures_before": 0, "misfits": 0, "stray_files_removed": 0}
+{"t": 1797379750.86, "stage": "stage.retry", "phase": "end", "ticket": "DEMO-001", "round": "demo-001-d1", "in.revision": 1, "in.files": 6, "in.diff_chars": 34264, "in.green": true, "in.tests_run": 78, "in.new_failures": 0, "in.ci_failures": 0, "in.crashed": false, "in.repaired": false, "in.verdict": "fix", "in.findings": 1, "in.suite_ok": true, "in.gates_ok": true, "in.holdouts_passed": 12, "in.holdouts_total": 12, "in.usd": 0.6829, "in.carried_over": false, "attempts": 1, "held": true, "findings_sent": 1, "revision": 2, "files": 6, "diff_chars": 33467}
+{"t": 1797379750.87, "stage": "stage.judge", "phase": "start"}
+{"t": 1797379750.87, "stage": "judge.judge", "phase": "start"}
+{"t": 1797379815.75, "stage": "judge.judge", "phase": "end", "ticket": "DEMO-001", "base": "998747b135d3", "revision": 2, "files": 6, "diff_chars": 33467, "check_green": true, "out.verdict": "fix", "out.findings": 2, "out.suite_ok": true, "out.gates_ok": true, "out.holdouts_passed": 12, "out.holdouts_total": 12, "out.usd": 0.4214, "out.carried_over": false}
+{"t": 1797379815.75, "stage": "stage.judge", "phase": "end", "ticket": "DEMO-001", "round": "demo-001-d1", "in.revision": 2, "in.files": 6, "in.diff_chars": 33467, "in.green": true, "in.tests_run": 79, "in.new_failures": 0, "in.ci_failures": 0, "in.crashed": false, "in.repaired": false, "in.kept": 0, "in.dropped": 0, "in.duplicates": 0, "in.reviewers": 3, "verdict": "fix", "findings": 2, "suite_ok": true, "gates_ok": true, "holdouts_passed": 12, "holdouts_total": 12, "usd": 0.4214, "carried_over": false}
+{"t": 1797379815.75, "stage": "round", "phase": "end", "ticket": "DEMO-001", "round": "demo-001-d1", "parts": 3, "passed": false, "outcome": "FAIL: needs a person (draft PR)", "decided_by_revision": 2, "revisions": 2}
+{"t": 1797379815.75, "stage": "cli.round", "phase": "end", "ticket": "DEMO-001", "rep": "1", "harness_version": "qwen3.8-27b.v11", "resume": false}

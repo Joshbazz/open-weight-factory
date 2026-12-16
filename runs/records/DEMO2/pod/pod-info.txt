@@ -1,0 +1,175 @@
+== nvidia-smi -q
+
+==============NVSMI LOG==============
+
+Timestamp                                              : Wed Dec 16 01:02:26 2026
+Driver Version                                         : 595.112.07
+CUDA Version                                           : 13.2
+
+Attached GPUs                                          : 1
+GPU 00000000:CF:00.0
+    Product Name                                       : NVIDIA RTX PRO 6000 Blackwell Server Edition
+    Product Brand                                      : NVIDIA
+    Product Architecture                               : Blackwell
+    Display Mode                                       : Requested functionality has been deprecated
+    Display Attached                                   : Yes
+    Display Active                                     : Disabled
+    Persistence Mode                                   : Enabled
+    Addressing Mode                                    : None
+    MIG Mode
+        Current                                        : Disabled
+        Pending                                        : Disabled
+    Accounting Mode                                    : Disabled
+    Accounting Mode Buffer Size                        : 4000
+    Driver Model
+        Current                                        : N/A
+        Pending                                        : N/A
+    Serial Number                                      : REDACTED
+    GPU UUID                                           : GPU-REDACTED
+    GPU PDI                                            : 0x9cb1af7ff6c2b3d5
+    Minor Number                                       : 7
+    VBIOS Version                                      : 98.02.81.00.01
+    MultiGPU Board                                     : No
+    Board ID                                           : 0xcf00
+    Board Part Number                                  : 900-2G153-0000-000
+    GPU Part Number                                    : 2BB5-895-A1
+    FRU Part Number                                    : N/A
+    Platform Info
+        Chassis Serial Number                          : 
+        Slot Number                                    : 0
+        Tray Index                                     : 0
+        Host ID                                        : 1
+        Peer Type                                      : Direct Connected
+        Module Id                                      : 1
+        GPU Fabric GUID                                : 0x0000000000000000
+    Inforom Version
+        Image Version                                  : G153.0210.00.02
+        OEM Object                                     : 2.1
+        ECC Object                                     : 7.16
+        Power Management Object                        : N/A
+    Inforom BBX Object Flush
+        Latest Timestamp                               : 2026/12/15 19:42:37.791
+        Latest Duration                                : 62083 us
+    GPU Operation Mode
+        Current                                        : N/A
+        Pending                                        : N/A
+    GPU C2C Mode                                       : Disabled
+    GPU Virtualization Mode
+        Virtualization Mode                            : None
+        Host VGPU Mode                                 : N/A
+        vGPU Heterogeneous Mode                        : N/A
+    GPU Recovery Action                                : None
+    GSP Firmware Version                               : 595.112.07
+    IBMNPU
+        Relaxed Ordering Mode                          : N/A
+    PCI
+        Bus                                            : 0xCF
+        Device                                         : 0x00
+        Domain                                         : 0x0000
+        Base Classcode                                 : 0x3
+        Sub Classcode                                  : 0x2
+        Device Id                                      : 0x2BB510DE
+        Bus Id                                         : 00000000:CF:00.0
+        Sub System Id                                  : 0x204E10DE
+        GPU Link Info
+            PCIe Generation
+                Max                                    : 5
+                Current                                : 5
+                Device Current                         : 5
+                Device Max                             : 5
+                Host Max                               : 5
+            Link Width
+== lscpu
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           52 bits physical, 57 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  128
+On-line CPU(s) list:                     0-127
+Vendor ID:                               AuthenticAMD
+Model name:                              AMD EPYC 9535 64-Core Processor
+CPU family:                              26
+Model:                                   2
+Thread(s) per core:                      1
+Core(s) per socket:                      64
+Socket(s):                               2
+Stepping:                                1
+Frequency boost:                         enabled
+CPU(s) scaling MHz:                      64%
+CPU max MHz:                             4307.8120
+CPU min MHz:                             1500.0000
+BogoMIPS:                                4800.18
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good amd_lbr_v2 nopl nonstop_tsc cpuid extd_apicid aperfmperf rapl pni pclmulqdq monitor ssse3 fma cx16 pcid sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand lahf_lm cmp_legacy svm extapic cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw ibs skinit wdt tce topoext perfctr_core perfctr_nb bpext perfctr_llc mwaitx cpb cat_l3 cdp_l3 hw_pstate ssbd mba perfmon_v2 ibrs ibpb stibp ibrs_enhanced vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local user_shstk avx_vnni avx512_bf16 clzero irperf xsaveerptr rdpru wbnoinvd amd_ppin cppc amd_ibpb_ret arat npt lbrv svm_lock nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold avic v_vmsave_vmload vgif x2avic v_spec_ctrl vnmi avx512vbmi umip pku ospke avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq la57 rdpid bus_lock_detect movdiri movdir64b overflow_recov succor smca fsrm avx512_vp2intersect flush_l1d debug_swap srso_user_kernel_no
+Virtualization:                          AMD-V
+L1d cache:                               6 MiB (128 instances)
+L1i cache:                               4 MiB (128 instances)
+L2 cache:                                128 MiB (128 instances)
+L3 cache:                                512 MiB (32 instances)
+== free -m
+               total        used        free      shared  buff/cache   available
+Mem:         1156211      242951      563047        1244      356049      913259
+Swap:              0           0           0
+== df -h
+Filesystem      Size  Used Avail Use% Mounted on
+overlay         120G   68G   53G  57% /
+overlay         120G   68G   53G  57% /
+overlay         120G   68G   53G  57% /
+== versions
+numpy==2.3.5
+tokenizers==0.23.3
+torch==2.14.0
+transformers==5.20.2
+vllm==0.33.0
+  "version": "0.2.2-rc.1",
+Linux 4cbdf4435434 6.8.0-149-generic #149-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:21:10 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+== kit sha256
+c9944169dae84bfba538a18aabb7ddb160ab4f324b6cbc99d032713a6dde3984  /root/kit/agent-dsh.sh
+ac22dd29446d8741fc42008ecd680a674b0305e0fd3f0835322eed65384df8c5  /root/kit/agent.sh
+99ae6acda7bf48cfba297b121fc84c54db7530d7bd0af91ebe8be74091adb9df  /root/kit/fence.sh
+683e26932d9656c1accbf858bc9ab546c9f4eda29666573735a4fd763ac1703a  /root/kit/install-vllm.sh
+d01e1d073a786ec8488cdbcc3923c92fd9292891532e2f7c01308608b128413a  /root/kit/model.sh
+cbd20ac5abaeaed417c7ace57b7b9038ca759165f95e8ed36b3a6dcff7937862  /root/kit/repo-up.sh
+b262f55d4e21a6b59fbb628600098b74f1a6131652f48f2f30eda124657994bf  /root/kit/repos.sh
+d8ab278a34228d2bd855fadad416cccf516926d1b98bea88ad5c5ab67c1ad336  /root/kit/resume-packet.sh
+a56b708bedb5ac8de10563671fe43167311a4e73eb3995e794edc44a10686c46  /root/kit/run-packet.sh
+82926a893ff04ad194ce1734f7bafe9e0926a98061fd121587a89fdfd4859a28  /root/kit/sampler.sh
+2fcedf91d12553182693af8e1762b64b3e6cb615af79212682cb9554210042ad  /root/kit/serve-sglang.sh
+9030bc6bb37316862f7f9019966d321308acf901a4c38fb8c077c85ced9a7bc8  /root/kit/serve-vllm.sh
+219e3d60ae50917e2fc2c67fd9b6c6c3290bab699c3b0d0187a3c7e07175b522  /root/kit/serve.sh
+0272927e4c29e2f37af0ebeddb74ad774e21888f44f5d00baef41e075e849ad2  /root/kit/session-up.sh
+0312875f9c9be1b22919556e01f949774e09811836aefa2075dbfcfc292399af  /root/kit/think-check.sh
+47b0c2c9c751eac6d7a35ec9a93221be2c8f4b5744f6412faefd5f05e7bd6bee  /root/kit/watchdog.sh
+9f9407c57cac3aea02e71944300beeb8bb57a9f1b2642ff8563c64bf48d09b14  /root/kit/calibrate.py
+c97804aefe925eeadaed57b427f24fcf98aceda18b92f95f629000c1becab6a8  /root/kit/calibrate2.py
+377b04be276753b829148c7706c45982f5eecc62a2d4773bb82cc086339dd749  /root/kit/jail.py
+58e129c99bf36e4f7a54ed54ce427cac216e3885b8967bf807434bd8b2cadd34  /root/kit/replay.py
+2587f5f5e8dd92df35a545c1544049b8e39cdc30137624036dd42282a5baee13  /root/kit/spec-check.py
+fb18862307be9eb0ed012cdb32d30e35b0b4abdd7f73c479e827e724e00bb038  /root/kit/tools/loop-guard.py
+19e513740cf45ce6ebbda541c35949bc367df1a3b1a5cab10176ebe7bf0fe639  /root/kit/tools/profiles.json
+905c4b019f4d67bed68e0191b83bf0ba8adfad98a65ef7514d1f01a21839325b  /root/kit/tools/qwen-system.md
+e658203b1db1df62e87eb78aff0777aaddc9d61ee8187e2ed41b6b324c2444d0  /root/kit/tools/remove-file
+fca46c9350210550ed10d8e386f4710701650aff901c0ca2ddd8354ff7e184fe  /root/kit/tools/repeat-guard.py
+9b1133257b6a9862d40828a850b0f728e5f2d3ad0cd9ec294e94362c9d85e96d  /root/kit/tools/run-tests
+40fca2d98d80c861431e15739d5226fcdacad9e07439b7781ab7c64a61e290f0  /root/kit/tools/stream-tap.py
+== dsh patch
+# written by session-up.sh: the pod's own model as the only provider, and the default for a new session
+- id: llm-pi-ai
+  config:
+    providers:
+      lab:
+        displayName: Lab llama-server
+        apiKeyEnv: LAB_API_KEY
+        api: openai-completions
+        baseURL: http://127.0.0.1:9931/v1
+        models:
+          - id: qwen3.8-27b
+            name: Qwen 3.8 27B
+            contextWindow: 262144
+            maxTokens: 32000
+- id: agent-default-model
+  config:
+    provider: lab
+    model: qwen3.8-27b
+== lab.env
+== uptime
+ 01:02:26 up 21 days, 19:16,  0 user,  load average: 10.55, 9.73, 11.98

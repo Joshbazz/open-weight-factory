@@ -1,0 +1,28 @@
+{
+ "name": "qwen4-35b-a3b",
+ "display": "Qwen4 35B-A3B",
+ "aka": [],
+ "efforts": ["xhigh", "high", "low"],
+ "claude_effort": "high",
+ "note": "Alibaba's Qwen4-35B-A3B, weights posted 2026-12-03/04: 35B with 3B active, a 20B n-gram embedding table kept in host RAM (20.5 GB for FP8) and a 2B MTP head. Qwen's own FP8 file, 60.2 GB on disk, 39.7 GB on the GPU. Every fact here is from the model card and vLLM's recipe for one RTX Pro 6000 with text only (recipes.vllm.ai/Qwen/Qwen4-35B-A3B, read 2026-12-04); none has met a pod. vLLM: support merged to main on 12-04 (#71659), after 0.34.0, so the nightly wheel. There is no effort `medium`.",
+ "serving": {
+  "vllm": {
+   "repo": "Qwen/Qwen4-35B-A3B-FP8",
+   "dir": "/root/model-qwen4-35b-a3b",
+   "install": "nightly",
+   "venv": "/root/vn",
+   "lock": "",
+   "pip": "",
+   "indexes": ["https://wheels.vllm.ai/nightly", "https://download.pytorch.org/whl/cu130"],
+   "also_install": ["tiktoken"],
+   "cache_args": ["--kv-cache-dtype", "nvfp4", "--attention-config.indexer_kv_dtype", "fp8"],
+   "parser_args": ["--reasoning-parser", "qwen4", "--enable-auto-tool-choice", "--tool-call-parser", "qwen4"],
+   "more_args": ["--trust-remote-code", "--disable-flashinfer-autotune"],
+   "template": "",
+   "draft_args": ["--speculative-config", "{\"method\":\"mtp\",\"num_speculative_tokens\":{tokens},\"index_share_for_mtp_iteration\":true}"],
+   "draft_tokens": 3,
+   "draft_may_be_refused": false,
+   "env": ["VLLM_USE_RUST_FRONTEND=1"]
+  }
+ }
+}

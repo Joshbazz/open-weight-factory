@@ -1,0 +1,263 @@
+{
+ "verdict": "fix",
+ "summary": "The reservation behaviour in loans.py, storage.py and notices.py is correct. The full suite passes (78), and my own checks against the real Library and storage all pass. One problem is in the tests. The new storage tests replace library.loans with a stand-in module, and the new notices tests use a stand-in library. So no test in the repo saves and loads a real Library with reservations, or runs the notices over a real Library. storage.from_dict was also changed to import loans inside the function only so that the stand-in can be swapped in.",
+ "criteria": [
+  [
+   "met",
+   "1. reserve: NotNeeded with a free copy; otherwise a new Reservation (held_copy None), last in line"
+  ],
+  [
+   "met",
+   "2. MAX_RESERVATIONS / AlreadyReserved / UnknownMember / UnknownBook"
+  ],
+  [
+   "met",
+   "3. A returned copy is held for the first member in line not already holding one; a held copy is not "
+  ],
+  [
+   "met",
+   "4. lend lends the held copy and removes the reservation; others get NoCopyFree; a withdrawn hold is "
+  ],
+  [
+   "met",
+   "5. cancel_reservation removes it or raises NoSuchReservation; a held copy passes on or is freed"
+  ],
+  [
+   "met",
+   "6. Several copies held at once, one per waiting member, in line order"
+  ],
+  [
+   "met",
+   "7. save/load keeps reservations in order with placed and held_copy; version 2"
+  ],
+  [
+   "met",
+   "8. A v1 file loads with no reservations; any version other than 1 or 2 raises StorageError"
+  ],
+  [
+   "met",
+   "9. hold_notices format, order and exclusions"
+  ],
+  [
+   "met",
+   "10. line_positions: (title, place) oldest first; UnknownMember"
+  ],
+  [
+   "met",
+   "11. New tests cover the above in apps/library/tests and the whole suite passes"
+  ]
+ ],
+ "holdouts": {
+  "count": 12,
+  "passed": 12,
+  "failed": 0,
+  "by_check": {
+   "1": "pass",
+   "2": "pass",
+   "3": "pass",
+   "4": "pass",
+   "5": "pass",
+   "6": "pass",
+   "7": "pass",
+   "8": "pass",
+   "9": "pass",
+   "10": "pass",
+   "11": "pass",
+   "12": "pass"
+  }
+ },
+ "suite_ok": true,
+ "gates_ok": true,
+ "verifier_usd": 0.6829,
+ "verifier_raw": {
+  "verdict": "fix",
+  "summary": "The reservation behaviour in loans.py, storage.py and notices.py is correct. The full suite passes (78), and my own checks against the real Library and storage all pass. One problem is in the tests. The new storage tests replace library.loans with a stand-in module, and the new notices tests use a stand-in library. So no test in the repo saves and loads a real Library with reservations, or runs the notices over a real Library. storage.from_dict was also changed to import loans inside the function only so that the stand-in can be swapped in.",
+  "criteria": [
+   {
+    "criterion": "1. reserve: NotNeeded with a free copy; otherwise a new Reservation (held_copy None), last in line",
+    "status": "met",
+    "evidence": "loans.py reserve() checks free_copies first, then appends to the line. Covered by test_reserving_a_book_that_still_has_a_free_copy_is_not_needed and test_reserving_a_book_whose_copies_are_all_out_puts_the_member_last_in_line; both pass."
+   },
+   {
+    "criterion": "2. MAX_RESERVATIONS / AlreadyReserved / UnknownMember / UnknownBook",
+    "status": "met",
+    "evidence": "reserve() goes through member(), catalog.book(), the AlreadyReserved check and then the limit. Covered by test_a_member_has_at_most_three_reservations, test_reserving_the_same_title_twice_is_no_good and test_reserving_requires_a_member_and_a_title. My own check showed that a cancelled or served reservation frees a slot."
+   },
+   {
+    "criterion": "3. A returned copy is held for the first member in line not already holding one; a held copy is not in free_copies",
+    "status": "met",
+    "evidence": "give_back() goes through reservations_for() and holds the copy for the first reservation with held_copy None; free_copies() leaves out held ids. Covered by test_a_copy_given_back_is_held_for_the_first_member_in_line. My own multi-return check: ana, then ben, never cy."
+   },
+   {
+    "criterion": "4. lend lends the held copy and removes the reservation; others get NoCopyFree; a withdrawn hold is dropped",
+    "status": "met",
+    "evidence": "lend() checks the loan limit first, then looks for the member's held reservation. Covered by test_lending_to_the_member_a_copy_is_held_for_lends_them_that_copy, test_a_held_copy_is_not_lent_to_anyone_else and test_a_held_copy_that_was_withdrawn_is_dropped_and_lending_goes_on. My own checks: LimitReached leaves the hold in place, and a waiting member gets NoCopyFree and keeps their place."
+   },
+   {
+    "criterion": "5. cancel_reservation removes it or raises NoSuchReservation; a held copy passes on or is freed",
+    "status": "met",
+    "evidence": "cancel_reservation() hands the same copy to the next reservation without a hold. Covered by test_cancelling_passes_the_held_copy_to_the_next_in_line, test_cancelling_when_nobody_else_waits_frees_the_copy and test_cancel_reservation_removes_it."
+   },
+   {
+    "criterion": "6. Several copies held at once, one per waiting member, in line order",
+    "status": "met",
+    "evidence": "Covered by test_two_copies_can_be_held_at_once_one_per_waiter_in_line_order, plus my own three-member check (ana -1, ben -2, cy waiting)."
+   },
+   {
+    "criterion": "7. save/load keeps reservations in order with placed and held_copy; version 2",
+    "status": "met",
+    "evidence": "storage.to_dict writes reservations title by title in line order, and from_dict reads them. The repo tests check this only against a stand-in Library (see finding). My doctest saved and loaded a real Library: line, placed and held_copy came back intact, and the loaded library refused the held copy to a member further back."
+   },
+   {
+    "criterion": "8. A v1 file loads with no reservations; any version other than 1 or 2 raises StorageError",
+    "status": "met",
+    "evidence": "from_dict accepts the version only if it is in (1, 2), and reads no reservations for v1. Covered by test_a_version_one_file_loads_with_no_reservations and test_a_file_of_any_version_other_than_one_or_two_is_refused. I also checked a real v1 file: its loans came through and saving it again wrote version 2."
+   },
+   {
+    "criterion": "9. hold_notices format, order and exclusions",
+    "status": "met",
+    "evidence": "notices.hold_notices goes through Catalog.books() and then each title's line, and skips withdrawn holds. Repo tests use StandInLibrary. My check against the real Library gave exactly [\"Ana: 'Dune' ...\", \"Ben: 'Emma' ...\"] with no line for cy."
+   },
+   {
+    "criterion": "10. line_positions: (title, place) oldest first; UnknownMember",
+    "status": "met",
+    "evidence": "notices.line_positions uses reservations_of and the index in reservations_for. My real-Library check: cy goes from 3 to 2 after ben cancels, a member with no reservations gets [], and ghost raises UnknownMember."
+   },
+   {
+    "criterion": "11. New tests cover the above in apps/library/tests and the whole suite passes",
+    "status": "met",
+    "evidence": "78 passed, no new failures. Coverage of criteria 7, 9 and 10 runs only against stand-ins (should_fix finding)."
+   }
+  ],
+  "holdouts": [
+   {
+    "check": 1,
+    "result": "pass"
+   },
+   {
+    "check": 2,
+    "result": "pass"
+   },
+   {
+    "check": 3,
+    "result": "pass"
+   },
+   {
+    "check": 4,
+    "result": "pass"
+   },
+   {
+    "check": 5,
+    "result": "pass"
+   },
+   {
+    "check": 6,
+    "result": "pass"
+   },
+   {
+    "check": 7,
+    "result": "pass"
+   },
+   {
+    "check": 8,
+    "result": "pass"
+   },
+   {
+    "check": 9,
+    "result": "pass"
+   },
+   {
+    "check": 10,
+    "result": "pass"
+   },
+   {
+    "check": 11,
+    "result": "pass"
+   },
+   {
+    "check": 12,
+    "result": "pass"
+   }
+  ],
+  "test_edits": [],
+  "findings": [
+   {
+    "severity": "should_fix",
+    "where": "apps/library/tests/test_storage_reservations.py:654-694 (loans_module fixture, local Library/Reservation) and apps/library/library/storage.py:255,266-268 (`from . import loans` inside from_dict)",
+    "detail": "The storage tests replace sys.modules['library.loans'] with a stand-in module. That module's Library keeps reservations in a dict and overrides restore and reservations_for, and its Reservation is a dataclass defined in the test. So the save/load tests never touch the real Library.restore, the real Library.reservations_for or the real Reservation: if either Library method lost reservations, every storage test would still pass. To make that swap possible, storage.from_dict imports loans inside the function and builds loans.Library / loans.Reservation; the code comment says this exists only so a test can stand in for the module. The same applies to tests/test_notices.py, which runs hold_notices and line_positions only over a StandInLibrary and never over a real Library built through reserve and give_back. After the fix: test_storage_reservations.py builds its library with the real library.loans.Library (lend, reserve, give_back) and has no module stand-in or monkeypatching of sys.modules. storage.py imports Library and Reservation at module level beside Loan and Member, with no function-local import and no test-seam comment. test_notices.py has at least one test that builds a real Library and checks hold_notices and line_positions on it. Every assertion those tests make now (version 2, line order, placed, held_copy, v1 loading, version refusal, damaged-entry refusal, notice text and order, positions, UnknownMember) still holds, and production behaviour is unchanged."
+   }
+  ],
+  "repo_scope": [
+   {
+    "repo": "bookshelf",
+    "necessary": true,
+    "why": "The ticket is entirely about apps/library in bookshelf: loans.py, storage.py, the new notices.py and new tests."
+   }
+  ]
+ },
+ "verifier_s": 93.7,
+ "grade_id": "f80127c2",
+ "suite": {
+  "run": 78,
+  "new_failures": []
+ },
+ "gates_hard": [],
+ "gates_fix": [],
+ "test_edits": [],
+ "files": [
+  "apps/library/library/loans.py",
+  "apps/library/library/notices.py",
+  "apps/library/library/storage.py",
+  "apps/library/tests/test_notices.py",
+  "apps/library/tests/test_reservations.py",
+  "apps/library/tests/test_storage_reservations.py"
+ ],
+ "changed_lines": 172,
+ "test_lines": 483,
+ "verifier_test_calls": 3,
+ "verifier_turns": 12,
+ "verifier_usage": {
+  "input_tokens": 16,
+  "cache_creation_input_tokens": 51144,
+  "cache_read_input_tokens": 279617,
+  "output_tokens": 10886,
+  "output_tokens_details": {
+   "thinking_tokens": 3530
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 51144,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2736,
+    "cache_read_input_tokens": 50050,
+    "cache_creation_input_tokens": 1094,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1094
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "verifier_prompt_chars": 7844,
+ "diff_chars": 34264,
+ "sub_verify_catch": {
+  "by": "file",
+  "opus_items": [
+   "test_storage_reservations.py"
+  ],
+  "sub_items": [],
+  "raised_first": []
+ }
+}
